@@ -1919,7 +1919,7 @@ teresa cristina - teresa.cristina@sirio.org.br"></textarea>
       <div class="card">
         <h2>Gráficos — indicadores do mês</h2>
         <p class="subtle">Receita, mão de obra, CMV, eventos e fechamento mensal em gráficos de pizza e de barras. Passe o mouse sobre uma barra ou fatia para ver o valor exato.</p>
-        <div class="row3" style="align-items:end;"><div><label>Mês</label><select id="graf-mes"></select></div><div></div><div></div></div>
+        <div class="row3" style="align-items:end;"><div><label>Mês</label><select id="graf-mes"></select></div><div><button class="btn gold sm" id="graf-pdf" style="margin:0;">Imprimir / PDF (paisagem)</button></div><div></div></div>
       </div>
       <div id="graf-conteudo"></div>
     </div>
@@ -6721,6 +6721,104 @@ function renderGraficos(){
 (function(){
   const s = document.getElementById('graf-mes'); if(!s) return;
   s.addEventListener('change', function(){ GRAF_UI.ym = this.value; renderGraficos(); });
+})();
+
+/* ---------- impressão / PDF dos gráficos (A4 paisagem) ----------
+   Copia o que está na tela para o mês selecionado e abre num documento próprio, no mesmo padrão dos
+   outros relatórios (cabeçalho, barra de impressão, rodapé). Cada bloco (título + gráficos) fica inteiro
+   numa página: o primeiro traz os indicadores e o fechamento do mês. */
+function montarRelatorioGraficos(){
+  const esc = t=>String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  try{ renderGraficos(); }catch(e){ console.error('gráficos:', e); }          // garante a tela com o mês escolhido
+  const orig = document.getElementById('graf-conteudo');
+  if(!orig || !orig.querySelector('.graf-box')) return '';
+  const ym = GRAF_UI.ym, rotulo = mesRotulo(ym);
+  const c = orig.cloneNode(true);
+  c.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id')); c.removeAttribute('id');
+  // indicadores e aviso do topo (antes do 1º título) + um bloco por título, cada um com seus gráficos
+  const intro = []; const porTitulo = new Map(); let atual = null;
+  Array.from(c.children).forEach(el=>{
+    if(el.classList.contains('graf-h2')){ atual = { h2:el, itens:[] }; porTitulo.set(el.textContent.trim(), atual); }
+    else if(atual) atual.itens.push(el);
+    else intro.push(el);
+  });
+  // 4 páginas A4 paisagem: o que cabe junto fica na mesma página (ordem levemente diferente da tela, para não deixar página vazia)
+  const paginas = [['Fechamento do mês'], ['Receita','Mão de obra'], ['CMV','Comparativo mensal'], ['Eventos']];
+  const usados = new Set(); const htmlBloco = b=>b.h2.outerHTML + b.itens.map(x=>x.outerHTML).join('');
+  let corpo = '', primeira = true;
+  paginas.forEach(tits=>{
+    const blocos = tits.filter(t=>porTitulo.has(t)); if(!blocos.length) return;
+    blocos.forEach(t=>usados.add(t));
+    corpo += '<div class="gpag' + (primeira ? '' : ' gquebra') + '">' + (primeira ? intro.map(x=>x.outerHTML).join('') : '<div class="gtop">Gráficos — indicadores de ' + esc(rotulo) + '</div>') +
+             blocos.map(t=>'<section class="gsec">' + htmlBloco(porTitulo.get(t)) + '</section>').join('') + '</div>';
+    primeira = false;
+  });
+  porTitulo.forEach((b,t)=>{ if(!usados.has(t)) corpo += '<div class="gpag gquebra"><section class="gsec">' + htmlBloco(b) + '</section></div>'; });   // blocos novos que surgirem no futuro
+  const css = [...document.querySelectorAll('style')].map(s=>s.textContent).join('\n');
+  const agora = new Date().toLocaleString('pt-BR');
+  const quem = (typeof currentUserName!=='undefined' && currentUserName) ? currentUserName : '';
+  const titulo = 'Gráficos — indicadores de ' + rotulo;
+  return `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8">
+<title>${esc(titulo)}</title>
+<style>${css}</style>
+<style>
+  @page{ size:A4 landscape; margin:10mm; }
+  *{ -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  html,body{ background:#fff !important; }
+  body{ padding:0 0 1rem; }
+  .rel-wrap{ max-width:1180px; margin:0 auto; padding:0 1rem; }
+  .rel-cab{ border-bottom:3px solid #1B2A5B; padding:.6rem 0 .5rem; margin-bottom:.8rem;
+            display:flex; justify-content:space-between; align-items:flex-end; gap:1rem; }
+  .rel-cab h1{ font-family:Georgia,serif; color:#1B2A5B; font-size:1.35rem; margin:0; }
+  .rel-cab .sub{ font-family:Arial,Helvetica,sans-serif; color:#5B6373; font-size:.78rem; }
+  .gquebra{ break-before:page; page-break-before:always; }
+  .gtop{ font-family:Arial,Helvetica,sans-serif; font-size:.72rem; color:#5B6373; border-bottom:1px solid #D8E1F5; padding-bottom:.25rem; margin-bottom:.4rem; }
+  .gsec{ break-inside:avoid; page-break-inside:avoid; }
+  .graf-h2{ margin:.7rem 0 .4rem; font-size:1.05rem; }
+  .graf-grid{ grid-template-columns:repeat(2,minmax(0,1fr)); gap:.6rem; }
+  .graf-box{ break-inside:avoid; page-break-inside:avoid; padding:.5rem .7rem; }
+  .graf-pizza{ width:150px; height:150px; }
+  .graf-leg{ min-width:150px; }
+  .jul-kpis{ flex-wrap:nowrap; gap:.5rem; margin:.1rem 0 .5rem; }
+  .jul-kpi{ min-width:0; padding:.45rem .6rem; }
+  .jul-kpi .val{ font-size:1.02rem; }
+  .gpag .note{ margin-bottom:.4rem !important; padding:.4rem .7rem; font-size:.78rem; }
+  .rel-rodape{ font-family:Arial,Helvetica,sans-serif; font-size:.7rem; color:#8A93A8;
+               border-top:1px solid #D8E1F5; padding-top:.4rem; margin-top:.8rem; }
+  .rel-barra{ position:sticky; top:0; z-index:10; background:#FFF8E1; border-bottom:1px solid #E4D3A0;
+              font-family:Arial,Helvetica,sans-serif; font-size:.85rem; padding:.6rem 1rem;
+              display:flex; justify-content:space-between; align-items:center; gap:1rem; }
+  .rel-barra button{ background:#C9A227; color:#1B2A5B; border:0; border-radius:6px; padding:.5rem 1rem;
+                     font-weight:bold; cursor:pointer; font-size:.85rem; }
+  @media print{ .rel-barra{ display:none !important; } .rel-wrap{ max-width:none; padding:0; } }
+</style></head><body>
+<div class="rel-barra"><span>Pronto para imprimir. Na tela de impressão, escolha <strong>Salvar como PDF</strong>, papel <strong>A4 paisagem</strong>, e mantenha <strong>Gráficos de fundo</strong> marcado para as cores saírem.</span>
+<button onclick="window.print()">Imprimir / salvar PDF</button></div>
+<div class="rel-wrap">
+<div class="rel-cab"><div><h1>${esc(titulo)}</h1>
+<div class="sub">Clube Sírio — Alimentos e Bebidas · Mês selecionado: <strong>${esc(rotulo)}</strong> · receita, mão de obra, CMV, eventos e fechamento</div></div>
+<div class="sub">Gerado em ${esc(agora)}${quem?' por '+esc(quem):''}</div></div>
+${corpo}
+<div class="rel-rodape">Workflow de Eventos A&amp;B · ${typeof VERSAO_FERRAMENTA!=='undefined'?esc(VERSAO_FERRAMENTA):''} · valores do momento da geração, para o mês escolhido na aba Gráficos.</div>
+</div></body></html>`;
+}
+function exportarGraficosPDF(){
+  const html = montarRelatorioGraficos();
+  if(!html){ showToast('Não há gráficos para este mês: lance receita, CMV, folha e despesas em Análise / Indicadores'); return; }
+  const ym = GRAF_UI.ym;
+  let win = null;
+  try{ win = window.open('', '_blank'); }catch(e){ win = null; }
+  if(win && win.document){
+    win.document.open(); win.document.write(html); win.document.close();
+    setTimeout(()=>{ try{ win.focus(); win.print(); }catch(e){} }, 700);     // tempo para os gráficos desenharem
+    showToast('Relatório aberto em nova janela');
+  } else {
+    baixarArquivo('graficos_' + ym.replace('-','_') + '.html', html, 'text/html');
+    showToast('Janela bloqueada pelo navegador — relatório baixado como arquivo');
+  }
+}
+(function(){
+  const b = document.getElementById('graf-pdf'); if(b) b.addEventListener('click', exportarGraficosPDF);
 })();
 
 /* ============ EVENTOS RECORRENTES ============
