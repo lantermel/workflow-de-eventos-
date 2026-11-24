@@ -1133,7 +1133,13 @@ teresa cristina - teresa.cristina@sirio.org.br"></textarea>
           <input type="text" id="in-nome" placeholder="Ex.: Jantar de Confraternização">
 
           <div class="row2">
-            <div><label>Data do evento</label><input type="date" id="in-data"></div>
+            <div><label>Data do evento</label><input type="date" id="in-data">
+              <div class="hint" id="in-data-aviso" style="text-transform:none;font-weight:normal;"></div>
+              <div id="in-prazo-excecao" style="display:none;margin-top:.4rem;">
+                <label style="font-size:.74rem;">Justificativa da urgência <span style="color:var(--red)">obrigatória</span></label>
+                <textarea id="in-prazo-just" rows="2" placeholder="Por que este evento entra fora do prazo mínimo? Fica gravado no evento e aparece para quem aprova."></textarea>
+              </div>
+            </div>
             <div><label>Local do evento</label><input type="text" id="in-local" placeholder="Ex.: Salão Nobre"></div>
           </div>
 
@@ -1845,6 +1851,16 @@ teresa cristina - teresa.cristina@sirio.org.br"></textarea>
         <table class="param-table"><tbody id="param-turno"></tbody></table>
       </div>
 
+      <div class="card" id="card-regras">
+        <h2>Prazo mínimo da solicitação</h2>
+        <p class="subtle">Antecedência mínima, em <strong>dias corridos</strong>, para abrir uma solicitação de atendimento. O campo de data em Solicitar não aceita data anterior a isso, e quem não é de A&amp;B não consegue enviar. A equipe de A&amp;B pode registrar fora do prazo, mas com justificativa gravada, que aparece para quem aprova e no documento do orçamento.</p>
+        <div class="row3">
+          <div><label>Dias corridos de antecedência</label><input type="number" id="pr-prazo" min="0" max="120" step="1"></div>
+          <div style="align-self:end;"><span class="subtle" id="pr-prazo-ex"></span></div>
+          <div></div>
+        </div>
+      </div>
+
       <div class="card" id="card-servicos">
         <h2>Serviços prontos <span class="badge amber">pedíveis em um clique</span></h2>
         <p class="subtle">Atendimentos que se repetem com a mesma composição — carrinho de pipoca, mesa de café, bar de drinks de uma quadra. Cadastre uma vez e o solicitante pede inteiro na aba Solicitar, sem montar item por item. O custo sai sempre do cadastro de insumos e da tabela de custo por turno, não de um valor fixo gravado aqui.</p>
@@ -2406,7 +2422,7 @@ teresa cristina - teresa.cristina@sirio.org.br"></textarea>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const VERSAO_FERRAMENTA = 'v172';
+const VERSAO_FERRAMENTA = 'v174';
 const VERSAO_DATA = '24/11/2026';
 /* ================= CONEXÃO COM O BACKEND (SUPABASE) =================
    Preencha as DUAS constantes abaixo com os dados do seu projeto:
@@ -3050,7 +3066,10 @@ const DEFAULT_PARAMS = {
   cardapio: {'Standard':1.0,'Plus':1.35,'Premium':1.75},
   tiposervico: {'Empratado':1.0,'Buffet':0.7,'Coquetel Passado':1.3},
   tiposervicoCopeiro: {'Empratado':1.0,'Buffet':1.5,'Coquetel Passado':0.9},
-  turno: {'8H':1.0,'10H':1.3,'12H':1.55}
+  turno: {'8H':1.0,'10H':1.3,'12H':1.55},
+  // Antecedência mínima para abrir uma solicitação de atendimento, em dias
+  // corridos. Fica em Parâmetros para a regra mudar sem mexer no código.
+  regras: { prazoMinDias: 7 }
 };
 
 const DEFAULT_CARDAPIOS = [{"id": "c1", "nome": "Noite do Charuto (real, 14/05/26)", "categoria": "Premium", "desc": "Ficha técnica real medida em 150 convidados (14/05/26) — carnes nobres, salgados libaneses e bar completo. Nota: o orçamento comercial do evento previa 120 pax a R$ 279,64/pax (preço de venda, já com bebida, mão de obra e margem) — o custo de insumo aqui é medido nos 150 convidados reais do dia.", "custoPax": 132.4, "itens": [{"nome": "ACUCAR REFINADO", "un": "KG", "qtdPorPessoa": 0.02}, {"nome": "ARROZ PARBOILIZADO PRIMEIRA LI", "un": "KG", "qtdPorPessoa": 0.04667}, {"nome": "ARROZ TIPO 1 PRIMEIRA LINHA", "un": "KG", "qtdPorPessoa": 0.02}, {"nome": "AZEITE EXTRA VIRGEM RAIOLA", "un": "GV", "qtdPorPessoa": 0.1}, {"nome": "CALDO KNOR CARNE 1KG", "un": "KG", "qtdPorPessoa": 0.01333}, {"nome": "CANELA PO PURA", "un": "KG", "qtdPorPessoa": 0.00133}, {"nome": "CAPSULAS CAFE TRES ESPRE PLENO", "un": "UN", "qtdPorPessoa": 1.33333}, {"nome": "COALHADA FRESCA", "un": "KG", "qtdPorPessoa": 0.08}, {"nome": "FARINHA EMPANAR PANCO", "un": "KG", "qtdPorPessoa": 0.03333}, {"nome": "FARINHA TRIGO", "un": "KG", "qtdPorPessoa": 0.01333}, {"nome": "IOGURTE NATURAL 200ML", "un": "CP", "qtdPorPessoa": 0.03333}, {"nome": "LEITE CONDENSADO MOCA 2600GR", "un": "LT", "qtdPorPessoa": 0.02667}, {"nome": "LEITE INTEGRAL", "un": "L", "qtdPorPessoa": 0.05333}, {"nome": "MARGARINA 15 KG", "un": "LT", "qtdPorPessoa": 0.02}, {"nome": "MEL SILVESTRE", "un": "UN", "qtdPorPessoa": 0.01333}, {"nome": "MOSTARDA AMARELA 3,6KG HEMMER", "un": "UN", "qtdPorPessoa": 0.01333}, {"nome": "OLEO ALGODAO", "un": "L", "qtdPorPessoa": 0.05333}, {"nome": "OVO BRANCO", "un": "UN", "qtdPorPessoa": 0.50667}, {"nome": "PAO SIRIO P/ TORRADA", "un": "PT", "qtdPorPessoa": 0.17333}, {"nome": "PIMENTA SIRIA ZENNY", "un": "KG", "qtdPorPessoa": 0.00133}, {"nome": "SAL REFINADO", "un": "KG", "qtdPorPessoa": 0.01333}, {"nome": "TAHINE LATA", "un": "KG", "qtdPorPessoa": 0.03333}, {"nome": "TRIGO KIBE CLARO FINO", "un": "KG", "qtdPorPessoa": 0.05333}, {"nome": "CAPA FILE BOVINA", "un": "KG", "qtdPorPessoa": 0.2}, {"nome": "CORDEIRO INTEIRO (4 unidades)", "un": "kg", "qtdPorPessoa": 0.46667}, {"nome": "FILE FRANGO", "un": "KG", "qtdPorPessoa": 0.08}, {"nome": "LINGUICA CALABRESA CURADA", "un": "KG", "qtdPorPessoa": 0.06667}, {"nome": "PATINHO BOVINO", "un": "KG", "qtdPorPessoa": 0.46667}, {"nome": "PERNIL DE CORDEIRO", "un": "KG", "qtdPorPessoa": 0.25333}, {"nome": "ALCOOL EM PASTA SUPER GEL 10KG", "un": "UN", "qtdPorPessoa": 0.46667}, {"nome": "COPO CRISTAL 400 ML", "un": "UN", "qtdPorPessoa": 0.08}, {"nome": "FACAS FUNCIONARIOS FJ", "un": "PT", "qtdPorPessoa": 0.06667}, {"nome": "PANO SACO ALVEJADO 60X70 EXTRA", "un": "UN", "qtdPorPessoa": 0.46667}, {"nome": "PRATO GRANDE SQUARE BC PLASTIL", "un": "UN", "qtdPorPessoa": 0.25333}, {"nome": "ABACAXI", "un": "KG", "qtdPorPessoa": 0.02}, {"nome": "ALHO PORO", "un": "KG", "qtdPorPessoa": 0.01333}, {"nome": "ALECRIM FRESCO", "un": "KG", "qtdPorPessoa": 0.00333}, {"nome": "ALFACE AMERICANA", "un": "KG", "qtdPorPessoa": 0.02667}, {"nome": "ALFACE ROMANA", "un": "KG", "qtdPorPessoa": 0.02667}, {"nome": "SUMAC", "un": "KG", "qtdPorPessoa": 0.00133}, {"nome": "CEBOLA", "un": "KG", "qtdPorPessoa": 0.09333}, {"nome": "CEBOLINHA", "un": "KG", "qtdPorPessoa": 0.02667}, {"nome": "FOLHA UVA", "un": "KG", "qtdPorPessoa": 0.10667}, {"nome": "HORTELA", "un": "KG", "qtdPorPessoa": 0.04667}, {"nome": "LIMAO", "un": "KG", "qtdPorPessoa": 0.08}, {"nome": "LOURO", "un": "KG", "qtdPorPessoa": 0.00333}, {"nome": "MANGA TOMMY", "un": "KG", "qtdPorPessoa": 0.2}, {"nome": "MINI BERINJELA", "un": "KG", "qtdPorPessoa": 0.26667}, {"nome": "MINI RUCULA", "un": "KG", "qtdPorPessoa": 0.01333}, {"nome": "RADICCIO", "un": "KG", "qtdPorPessoa": 0.06}, {"nome": "SALSA FRESCA", "un": "KG", "qtdPorPessoa": 0.04}, {"nome": "TOMATE ITALIANO SALADA", "un": "KG", "qtdPorPessoa": 0.18667}, {"nome": "TOMILHO", "un": "KG", "qtdPorPessoa": 0.00133}, {"nome": "AGUA C/ GAS 510ML", "un": "GP", "qtdPorPessoa": 2.13333}, {"nome": "AGUA S/ GAS 510ML", "un": "UN", "qtdPorPessoa": 1.66667}, {"nome": "CHOP CLARO", "un": "LT", "qtdPorPessoa": 0.66667}, {"nome": "REFR COCA COLA PET 2LT", "un": "GP", "qtdPorPessoa": 0.10667}, {"nome": "REFR COCA COLA ZERO PET 2LT", "un": "GP", "qtdPorPessoa": 0.11333}, {"nome": "REFR GUARANA DIET PET 2LT", "un": "GP", "qtdPorPessoa": 0.05333}, {"nome": "REFR GUARANA PET 2LT", "un": "GP", "qtdPorPessoa": 0.05333}, {"nome": "RUN BACARDI CARTA BLANCA  980M", "un": "GV", "qtdPorPessoa": 0.05333}, {"nome": "VINHO GARRAFAO BC CATAVENTO", "un": "GV", "qtdPorPessoa": 0.01333}, {"nome": "WHISKY BLACK WHITE 1L", "un": "GV", "qtdPorPessoa": 0.10667}, {"nome": "WHISKY BUCHANAN´S 12 ANOS 1LT", "un": "GV", "qtdPorPessoa": 0.46667}], "menu": "Petiscos: Triplex, cesta de pães, calabresa. Saladas: folhas mistas, tabule, quibe cru. Prato quente: arroz marroquino com peito de frango, cordeiro assado recheado, charutinho de folha de uva com coalhada, carne moída. Sobremesa: frutas laminadas, pudim de leite. Bar: whisky Buchanan's, mojito, chopp, refrigerantes, águas, caipirinha; mesa de café com petit fours."}, {"id": "c2", "nome": "Menu Degustação (real)", "categoria": "Premium", "desc": "Ficha técnica real por pessoa — menu degustação libanês completo, entradas frias e quentes, carnes e sobremesa.", "custoPax": 63.03, "itens": [{"nome": "ACUCAR REFINADO", "un": "KG", "qtdPorPessoa": 0.05}, {"nome": "AMENDOA S/ CASCA LAMINADA", "un": "KG", "qtdPorPessoa": 0.016}, {"nome": "ARROZ PARBOILIZADO PRIMEIRA LI", "un": "KG", "qtdPorPessoa": 0.05}, {"nome": "ARROZ TIPO 1 PRIMEIRA LINHA", "un": "KG", "qtdPorPessoa": 0.03}, {"nome": "AZEITE EXTRA VIRGEM RAIOLA", "un": "GV", "qtdPorPessoa": 0.05}, {"nome": "FUNDO ALCACHOFRA 1550 G", "un": "KG", "qtdPorPessoa": 0.08}, {"nome": "COALHADA FRESCA", "un": "KG", "qtdPorPessoa": 0.06}, {"nome": "FOLHA UVA", "un": "KG", "qtdPorPessoa": 0.01}, {"nome": "GRAO DE BICO", "un": "KG", "qtdPorPessoa": 0.03}, {"nome": "IOGURTE NATURAL 200ML", "un": "CP", "qtdPorPessoa": 0.25}, {"nome": "LEITE INTEGRAL", "un": "LT", "qtdPorPessoa": 0.28}, {"nome": "MOLHO DE ROMA", "un": "FR", "qtdPorPessoa": 0.03}, {"nome": "MANTEIGA S/ SAL", "un": "KG", "qtdPorPessoa": 0.08}, {"nome": "MAIZENA 1KG", "un": "CX", "qtdPorPessoa": 0.01}, {"nome": "OVO BRANCO", "un": "UN", "qtdPorPessoa": 1}, {"nome": "PAO SIRIO P/ TORRADA", "un": "KG", "qtdPorPessoa": 0.075}, {"nome": "AGUA FLOR LARANJEIRA", "un": "GP", "qtdPorPessoa": 0.03}, {"nome": "PEDRA MISKY", "un": "KG", "qtdPorPessoa": 0.002}, {"nome": "PIMENTA SIRIA ZENNY", "un": "KG", "qtdPorPessoa": 0.008}, {"nome": "SAL REFINADO", "un": "KG", "qtdPorPessoa": 0.005}, {"nome": "TAHINE LATA", "un": "KG", "qtdPorPessoa": 0.025}, {"nome": "TRIGO KIBE CLARO FINO", "un": "KG", "qtdPorPessoa": 0.03}, {"nome": "VINHO GARRAFAO BC CATAVENTO", "un": "LT", "qtdPorPessoa": 0.05}, {"nome": "ZAATAR PURO", "un": "KG", "qtdPorPessoa": 0.002}, {"nome": "ABOBRINHA CLARITA", "un": "KG", "qtdPorPessoa": 0.32}, {"nome": "ALHO SECO", "un": "KG", "qtdPorPessoa": 0.02}, {"nome": "DAMASCO AZEDO", "un": "KG", "qtdPorPessoa": 0.04}, {"nome": "BERINJELA", "un": "KG", "qtdPorPessoa": 0.4}, {"nome": "CEBOLA", "un": "KG", "qtdPorPessoa": 0.32}, {"nome": "CEBOLINHA", "un": "KG", "qtdPorPessoa": 0.08}, {"nome": "ALECRIM FRESCO", "un": "KG", "qtdPorPessoa": 0.008}, {"nome": "HORTELA", "un": "KG", "qtdPorPessoa": 0.24}, {"nome": "REPOLHO BRANCO", "un": "KG", "qtdPorPessoa": 0.12}, {"nome": "LIMAO", "un": "KG", "qtdPorPessoa": 0.4}, {"nome": "PEPINO JAPONES", "un": "KG", "qtdPorPessoa": 0.04}, {"nome": "ALFACE ROMANA", "un": "KG", "qtdPorPessoa": 0.04}, {"nome": "RABANETE", "un": "KG", "qtdPorPessoa": 0.04}, {"nome": "ROMA", "un": "KG", "qtdPorPessoa": 0.02}, {"nome": "SALSA FRESCA", "un": "KG", "qtdPorPessoa": 0.24}, {"nome": "SALSAO", "un": "KG", "qtdPorPessoa": 0.04}, {"nome": "TOMATE ITALIANO MOLHO", "un": "KG", "qtdPorPessoa": 0.08}, {"nome": "TOMATE ITALIANO SALADA", "un": "KG", "qtdPorPessoa": 0.12}, {"nome": "TOMILHO", "un": "KG", "qtdPorPessoa": 0.008}, {"nome": "CAPA FILE BOVINA", "un": "KG", "qtdPorPessoa": 0.28}, {"nome": "PERNIL DE CORDEIRO SEM OSSO", "un": "KG", "qtdPorPessoa": 0.1}, {"nome": "PATINHO BOVINO", "un": "KG", "qtdPorPessoa": 0.08}], "menu": "Entradas frias: fatouche com molho de romã e cloche de pão sírio, coalhada seca, homus, babaganoush, quibe cru. Quentes: abobrinha recheada com coalhada fresca e amêndoas, alcachofra na coalhada com amêndoas, charuto de repolho, charuto de folha de uva, cebola recheada com kafta, pernil de cordeiro assado com arroz marroquino. Sobremesa: malabie com calda de damasco."}, {"id": "c3", "nome": "Menu Degustação de Whisky (real, Teresa Esporte)", "categoria": "Plus", "desc": "Ficha técnica real medida em 10 convidados — tábua de frios e sucos (bebida alcoólica não incluída neste custo).", "custoPax": 12.36, "itens": [], "menu": "Tábua de frios variados e sucos naturais."}, {"id": "c4", "nome": "Reunião de Pais - Vôlei (real, 29/01/26)", "categoria": "Plus", "desc": "Real, medido em 15-40 convidados (29/01/26) — café da manhã simples com mini pão de queijo.", "custoPax": 25.35, "itens": [], "menu": "Água sem gás, café e mini pão de queijo."}, {"id": "c5", "nome": "Reunião Departamental (real, 24/01/26)", "categoria": "Standard", "desc": "Real, medido em 50 convidados (24/01/26) — café simples, sem alimento sólido além do café/leite.", "custoPax": 3.54, "itens": [], "menu": "Água sem gás, café e leite."}, {"id": "c6", "nome": "Reunião Futebol (estimado, 29/01/26)", "categoria": "Standard", "desc": "Estimado (10 convidados, 29/01/26) — salgadinhos variados, sem custo medido na fonte original.", "custoPax": 9.0, "itens": [], "menu": "Mini esfiha, mini quibe, mini coxinha e água sem gás."}, {"id": "c7", "nome": "Reunião Escolinha (estimado, 28/01/26)", "categoria": "Standard", "desc": "Estimado (30 convidados, 28/01/26) — café da manhã simples, sem custo medido na fonte original.", "custoPax": 5.0, "itens": [], "menu": "Café, chocolate quente e água."}, {"id": "c8", "nome": "Papo com o RH (estimado)", "categoria": "Standard", "desc": "Estimado (15 convidados) — café reforçado, sem custo medido na fonte original.", "custoPax": 12.0, "itens": [], "menu": "Café, suco de laranja e pão de queijo — servido 2x ao dia, 3 dias seguidos."}];;
@@ -4202,6 +4221,35 @@ function rateioValores(s, total){
   return rateioDoEvento(s).map(l=>({ ...l, valor: (Number(total)||0) * (l.pct/100) }));
 }
 
+function initPrazo(){
+  const inp = document.getElementById('in-data');
+  if(inp && !inp.dataset.prazoLigado){
+    inp.addEventListener('change', conferirPrazo);
+    inp.addEventListener('input', conferirPrazo);
+    inp.dataset.prazoLigado = '1';
+  }
+  conferirPrazo();
+  try{ initRegras(); }catch(e){}
+}
+
+function initRegras(){
+  const inp = document.getElementById('pr-prazo');
+  if(!inp) return;
+  inp.value = prazoMinDias();
+  const ex = document.getElementById('pr-prazo-ex');
+  const mostrar = ()=>{ if(ex) ex.textContent = 'Com ' + (parseInt(inp.value,10)||0) +
+    ' dia(s), a primeira data possível hoje seria ' + fmtDataBR(primeiraDataValida()) + '.'; };
+  if(!inp.dataset.ligado){
+    inp.addEventListener('input', function(){
+      if(!PARAMS.regras) PARAMS.regras = {};
+      PARAMS.regras.prazoMinDias = Math.max(0, parseInt(inp.value,10) || 0);
+      mostrar(); try{ conferirPrazo(); }catch(e){}
+    });
+    inp.dataset.ligado = '1';
+  }
+  mostrar();
+}
+
 function initRateio(){
   ratRender();
   const b = document.getElementById('btn-rat-add');
@@ -4210,6 +4258,40 @@ function initRateio(){
 
 /* Setor do evento: quem é restrito a um setor só recebe o campo preenchido e
    travado — não cadastra evento na área de outro. */
+/* Mostra a situação do prazo embaixo da data, antes de a pessoa preencher o
+   resto do formulário e descobrir no fim que não podia. */
+function conferirPrazo(){
+  const inp = document.getElementById('in-data');
+  const av = document.getElementById('in-data-aviso');
+  const box = document.getElementById('in-prazo-excecao');
+  if(!inp || !av) return { ok:true };
+  const min = prazoMinDias();
+  inp.min = primeiraDataValida();
+  const iso = inp.value;
+  const dias = diasDeAntecedencia(iso);
+  if(!iso || dias === null){
+    av.textContent = min > 0 ? 'Antecedência mínima de ' + min + ' dias corridos: a partir de ' + fmtDataBR(primeiraDataValida()) + '.' : '';
+    av.style.color = 'var(--gray)';
+    if(box) box.style.display = 'none';
+    return { ok:true, vazio:true };
+  }
+  if(dias >= min){
+    av.textContent = dias + ' dia(s) de antecedência. Dentro do prazo.';
+    av.style.color = 'var(--green)';
+    if(box) box.style.display = 'none';
+    return { ok:true, dias };
+  }
+  const quanto = dias < 0 ? 'Data no passado' : (dias === 0 ? 'Evento é hoje' : 'Faltam ' + dias + ' dia(s)');
+  const podeFurar = podeFurarPrazo();
+  av.innerHTML = '<strong>' + quanto + ' — a antecedência mínima é de ' + min + ' dias corridos.</strong> ' +
+    (podeFurar
+      ? 'Você pode registrar fora do prazo, com justificativa.'
+      : 'A primeira data possível é <strong>' + fmtDataBR(primeiraDataValida()) + '</strong>. Para um evento urgente, fale com a equipe de A&B.');
+  av.style.color = 'var(--red)';
+  if(box) box.style.display = podeFurar ? '' : 'none';
+  return { ok:false, dias, podeFurar };
+}
+
 function initSetorEvento(){
   const sel = document.getElementById('in-setor-evento');
   const hint = document.getElementById('in-setor-hint');
@@ -6099,6 +6181,32 @@ document.getElementById('btn-enviar-solicitacao').addEventListener('click', asyn
   window.__salvarComoOrcamento = false;                  // não pode "vazar" para o próximo envio
   const nome = document.getElementById('in-nome').value.trim();
   if(!nome){ showToast('Informe o nome do evento'); return; }
+
+  /* Antecedência mínima. Fora do prazo, só A&B registra, e só com
+     justificativa — que fica gravada e aparece para quem aprova. */
+  const prz = conferirPrazo();
+  let prazoExcecao = null;
+  if(!prz.ok){
+    const min = prazoMinDias();
+    if(!prz.podeFurar){
+      showModal('Fora do prazo mínimo',
+        'A antecedência mínima para solicitar atendimento é de <strong>' + min + ' dias corridos</strong>.<br><br>' +
+        (prz.dias < 0 ? 'A data informada já passou.' : 'A data informada tem <strong>' + prz.dias + ' dia(s)</strong> de antecedência.') +
+        ' A primeira data possível é <strong>' + fmtDataBR(primeiraDataValida()) + '</strong>.<br><br>' +
+        'Se o evento é inadiável, fale com a equipe de Alimentos e Bebidas: só ela pode registrar fora do prazo, e com justificativa.', true);
+      const el = document.getElementById('in-data'); if(el) el.focus();
+      return;
+    }
+    const just = ((document.getElementById('in-prazo-just')||{}).value || '').trim();
+    if(just.length < 15){
+      showToast('Escreva a justificativa da urgência (ao menos 15 caracteres)');
+      const el = document.getElementById('in-prazo-just'); if(el) el.focus();
+      return;
+    }
+    prazoExcecao = { dias: prz.dias, minimo: min, justificativa: just,
+                     por: currentUserName || currentUserEmail || '', em: new Date().toISOString() };
+  }
+
   const rat = ratColetar();
   if(!rat) return;              // rateio incompleto: nada é gravado
   __enviandoSolicitacao = true;
@@ -6125,6 +6233,7 @@ document.getElementById('btn-enviar-solicitacao').addEventListener('click', asyn
     projeto: rat[0].projeto,
     setorEvento: (document.getElementById('in-setor-evento')||{}).value || '',
     observacao: (document.getElementById('in-observacao')||{}).value || '',
+    prazoExcecao: prazoExcecao,
     servicos: (window.__SERV_APLICADOS||[]).map(x=>({ id:x.id, nome:x.nome, pax:x.pax, total:x.total })),
     tipoEvento: document.getElementById('in-tipo-evento').value,
     convidados: r.convidados,
@@ -6159,6 +6268,8 @@ document.getElementById('btn-enviar-solicitacao').addEventListener('click', asyn
   // limpa o nome já: qualquer clique que escape da trava cai em "Informe o nome do evento"
   document.getElementById('in-nome').value='';
   const obsEl = document.getElementById('in-observacao'); if(obsEl) obsEl.value='';
+  const jEl = document.getElementById('in-prazo-just'); if(jEl) jEl.value='';
+  try{ conferirPrazo(); }catch(e){}
   window.__SERV_APLICADOS = [];
   try{ renderServPrevia(); }catch(e){}
   const gravou = await saveSolicitacoes();
@@ -6712,6 +6823,54 @@ function grafReceitaProduto(ym, n){
   return out.length ? out : null;
 }
 
+/* Custo por semana, no desenho da aba Gráficos. Mesmas semanas de 7 dias do
+   quadro de Indicadores (1-7, 8-14, 15-21, 22-28, 29-fim), para meses de
+   tamanhos diferentes ficarem comparáveis. Mostra o mês escolhido ao lado dos
+   dois anteriores, que é a leitura do quadro original. */
+function grafMoSemana(ym){
+  const m = String(ym||'').match(/^(\d{4})-(\d{2})$/);
+  if(!m) return null;
+  const serie = [];
+  for(let k = 2; k >= 0; k--){
+    const d = new Date(+m[1], +m[2]-1-k, 1);
+    const y = d.getFullYear(), mm = d.getMonth()+1;
+    const chave = y + '-' + String(mm).padStart(2,'0');
+    let sem = null;
+    try{ sem = moSemanalDoMes(y, mm); }catch(e){ continue; }
+    const vals = [1,2,3,4,5].map(i=>Math.round(((sem[i] && sem[i].custo) || 0) * 100) / 100);
+    if(vals.some(v=>v > 0)) serie.push({ ym:chave, rotulo:mesRotulo(chave), valores:vals,
+      turnos:[1,2,3,4,5].reduce((a,i)=>a+((sem[i]&&sem[i].turnos)||0),0) });
+  }
+  return serie.length ? serie : null;
+}
+
+/* Planejado contra realizado por setor, no mês escolhido. O quadro de
+   Indicadores aceita qualquer intervalo de datas; aqui segue o mês da aba,
+   e só os setores do perímetro de A&B, como o resto destes gráficos. */
+function grafPlanReal(ym){
+  if(!ym) return null;
+  const base = {};
+  const garante = x => { if(!base[x]) base[x] = {planQtd:0, planValor:0, realQtd:0, realValor:0}; };
+  (typeof PLANEJAMENTO !== 'undefined' ? PLANEJAMENTO : []).forEach(function(p){
+    if(!String(p.data||'').startsWith(ym) || moForaDoPerimetro(p.setor)) return;
+    const k = normalizarSetor(p.setor); garante(k);
+    base[k].planQtd += (+p.quantidade || 0);
+    base[k].planValor += (+p.valor || 0);
+  });
+  (typeof MO_REGISTROS !== 'undefined' ? MO_REGISTROS : []).forEach(function(r){
+    if(!String(r.data||'').startsWith(ym) || moForaDoPerimetro(r.setor)) return;
+    const k = normalizarSetor(r.setor); garante(k);
+    base[k].realQtd += 1;
+    base[k].realValor += buscarCustoTurno(r.setor, r.funcao, r.turno || '8H');
+  });
+  const setores = Object.keys(base).filter(k=>base[k].planValor > 0 || base[k].realValor > 0)
+    .sort((a,b)=>(base[b].realValor + base[b].planValor) - (base[a].realValor + base[a].planValor));
+  if(!setores.length) return null;
+  const som = c => setores.reduce((a,k)=>a+base[k][c], 0);
+  return { setores, base, planQtd:som('planQtd'), realQtd:som('realQtd'),
+           planValor:som('planValor'), realValor:som('realValor') };
+}
+
 function grafMoSetor(ym){
   if(ym < MES_PRIMEIRA && ym !== '2026-09') return null;
   const real = {}, diasReal = new Set(), plan = {};
@@ -6807,9 +6966,35 @@ function renderGraficos(){
 
   // ---- Mão de obra ----
   const moS = grafMoSetor(ym);
+  const sem = grafMoSemana(ym);
+  const pr = grafPlanReal(ym);
+  const coresMes = ['#CADCFC','#7A85BF','#E67E22'];
   h += '<h2 class="graf-h2">Mão de obra</h2><div class="graf-grid">' +
     box2('Mão de obra por setor', moS ? grafPizza(moS, { legendaCentro:'M.O.' }) : '<div class="graf-vazio">Sem detalhe por setor neste mês.</div>', 'M.O. cooperada = ' + pct(R.mo, R.receita) + ' da receita no período.') +
-    box2('Mão de obra por dia', grafBarras(cats, [{ nome:'M.O.', cor:'#E67E22', valores:R.q.map(l=>l.mo) }])) + '</div>';
+    box2('Mão de obra por dia', grafBarras(cats, [{ nome:'M.O.', cor:'#E67E22', valores:R.q.map(l=>l.mo) }])) +
+    box2('Custo por semana — últimas 3 competências', sem
+        ? grafBarras(['1 a 7','8 a 14','15 a 21','22 a 28','29 ao fim'],
+            sem.map((x,i)=>({ nome:x.rotulo, cor:coresMes[i] || '#1B5FA8', valores:x.valores })))
+        : '<div class="graf-vazio">Sem registros de ponto no perímetro de A&B para este mês.</div>',
+      sem ? ('Semanas de 7 dias, para meses de tamanhos diferentes ficarem comparáveis. ' +
+             sem.map(x=>x.rotulo + ': ' + x.turnos + ' turnos').join(' · ') + '.') : '') +
+    box2('Planejado × realizado por setor — valor', pr
+        ? grafBarras(pr.setores, [
+            { nome:'Planejado', cor:'#7A85BF', valores: pr.setores.map(k=>+pr.base[k].planValor.toFixed(2)) },
+            { nome:'Realizado', cor:'#2E7D5B', valores: pr.setores.map(k=>+pr.base[k].realValor.toFixed(2)) }
+          ])
+        : '<div class="graf-vazio">Sem planejamento nem ponto no perímetro de A&B para este mês.</div>',
+      pr ? ('Planejado ' + fmtBRL(pr.planValor) + ' · realizado ' + fmtBRL(pr.realValor) + ' · diferença ' +
+            ((pr.realValor - pr.planValor) >= 0 ? '+' : '') + fmtBRL(pr.realValor - pr.planValor) + '.') : '') +
+    box2('Planejado × realizado por setor — cooperados', pr
+        ? grafBarras(pr.setores, [
+            { nome:'Planejado', cor:'#CADCFC', valores: pr.setores.map(k=>Math.round(pr.base[k].planQtd)) },
+            { nome:'Realizado', cor:'#C9A227', valores: pr.setores.map(k=>Math.round(pr.base[k].realQtd)) }
+          ], { fmt:(v)=>Number(v).toLocaleString('pt-BR',{maximumFractionDigits:0}) })
+        : '<div class="graf-vazio">Sem planejamento nem ponto no perímetro de A&B para este mês.</div>',
+      pr ? ('Planejado ' + Math.round(pr.planQtd) + ' turno(s) · realizado ' + Math.round(pr.realQtd) +
+            '. Só os setores do perímetro de A&B; em Indicadores · Mão de obra o mesmo quadro aceita qualquer intervalo de datas e mostra todos os setores.') : '') +
+    '</div>';
 
   // ---- CMV ----
   const conf = grafConferencia(ym);
@@ -7477,6 +7662,7 @@ function renderAprovacoes(){
           <div class="req-card-title">${s.nome} ${statusBadge(s.status)}</div>
           <div class="req-meta">${fmtDataBR(s.data)||'sem data'} · ${s.convidados} convidados · ${s.tipoEvento} · Setor ${setorDoEvento(s)||'—'} · Solicitado por ${s.departamento||'—'}</div>
           <div class="req-meta">Rateio: ${rateioDoEvento(s).map(l=>l.cc+' '+l.pct+'%'+(l.projeto?(' · '+l.projeto):'')).join(' | ')}</div>
+          ${s.prazoExcecao ? `<div class="req-meta" style="color:var(--red)"><strong>Fora do prazo mínimo</strong> — ${s.prazoExcecao.dias} dia(s) de antecedência, mínimo ${s.prazoExcecao.minimo}. Registrado por ${String(s.prazoExcecao.por).replace(/</g,'&lt;')}: ${String(s.prazoExcecao.justificativa).replace(/</g,'&lt;')}</div>` : ''}
           ${s.observacao?`<div class="req-meta"><strong>Observação:</strong> ${String(s.observacao).replace(/</g,'&lt;')}</div>`:''}
           <div class="req-meta">Atendimento ${s.atendimento} · Cardápio ${s.cardapioNivel} · Serviço ${s.tipoServico}</div>
         </div>
@@ -8979,6 +9165,9 @@ hist.length+' versão(ões) registrada(s) · documento emitido em '+new Date().t
 '<tr><td><strong>Convidados</strong></td><td>'+nm(s.convidados||0)+'</td><td><strong>Departamento</strong></td><td>'+esc(s.departamento||'—')+'</td></tr>' +
 '<tr><td><strong>Solicitante</strong></td><td>'+esc(s.solicitanteNome || s.solicitante || s.criadoPor || '—')+'</td>' +
 '<td><strong>Solicitação criada em</strong></td><td>'+esc(s.criadoEm || 'não registrada')+'</td></tr>' +
+(s.prazoExcecao ? '<tr><td><strong>Fora do prazo mínimo</strong></td><td colspan="3">'+s.prazoExcecao.dias+
+ ' dia(s) de antecedência, mínimo '+s.prazoExcecao.minimo+'. '+esc(s.prazoExcecao.justificativa)+
+ ' — registrado por '+esc(s.prazoExcecao.por)+'</td></tr>' : '') +
 '<tr><td><strong>Setor do evento</strong></td><td>'+esc(setorDoEvento(s)||'—')+'</td><td><strong>Objetivo</strong></td><td>'+
 (s.modoReceita==='custo'?'Sem receita — repasse pelo custo':'Com receita')+'</td></tr>' +
 '<tr><td><strong>Tipo de serviço</strong></td><td>'+esc(s.tipoServico||'—')+'</td><td><strong>Situação</strong></td><td>'+esc(s.status||'')+'</td></tr>' +
@@ -10593,6 +10782,37 @@ function _comMemoProdutos(fn){
 /* Em que base o custo da linha foi cotado. Uma linha por quilo e uma por
    criança têm a mesma cara na tabela, e é aí que o número sai errado: 45 × R$
    33,96 (o quilo do pão de queijo) em vez de 45 × R$ 3,88 (a criança). */
+/* ============ ANTECEDÊNCIA MÍNIMA DA SOLICITAÇÃO ============
+   Evento pedido para depois de amanhã não dá tempo de comprar, escalar equipe
+   nem negociar orçamento, e termina em compra de emergência e equipe
+   improvisada. A regra é de dias corridos, contados da data de hoje. */
+function prazoMinDias(){
+  const v = parseInt(((typeof PARAMS!=='undefined' && PARAMS.regras)||{}).prazoMinDias, 10);
+  return isNaN(v) ? 7 : Math.max(0, v);
+}
+/* Dias corridos entre hoje e a data do evento. Negativo = data no passado. */
+function diasDeAntecedencia(iso){
+  if(!iso) return null;
+  const m = String(iso).match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if(!m) return null;
+  const ev = new Date(+m[1], +m[2]-1, +m[3]);
+  const hoje = new Date();
+  const h0 = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate());
+  return Math.round((ev - h0) / 86400000);
+}
+/* Primeira data aceitável, em AAAA-MM-DD, para o campo de data e o aviso. */
+function primeiraDataValida(){
+  const d = new Date();
+  d.setDate(d.getDate() + prazoMinDias());
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+/* Quem pode registrar um evento fora do prazo. O bloqueio existe para o
+   solicitante; A&B precisa poder registrar a emergência que vai acontecer de
+   todo modo — mas com justificativa gravada, à vista de quem aprova. */
+function podeFurarPrazo(){
+  return hasRole('admin') || hasRole('precificar') || hasRole('aprovador1') || hasRole('aprovador2');
+}
+
 function baseDoItem(p){
   if(!p) return '';
   if(p.ehInsumo || p.req){
@@ -12564,7 +12784,7 @@ function entrarComo(email, ficha){
   currentRoles = u.roles.slice();
   CURRENT_TELAS = Array.isArray(u.telas) ? u.telas.slice() : null;
   refreshAuthUI();
-  try{ aplicarVisibilidadeAdmin(); initSetorEvento(); initRateio(); initServicos();
+  try{ aplicarVisibilidadeAdmin(); initSetorEvento(); initRateio(); initServicos(); initPrazo();
         renderAprovacoes(); renderAprovExtraList(); renderExecucao(); renderOrcamento(); renderRelatorio();
       }catch(e){ console.error(e); }
   fecharGate();
