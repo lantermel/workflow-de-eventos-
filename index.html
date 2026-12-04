@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://kemuauvgcayhciwbuodl.supabase.co" crossorigin>
-<title>Workflow de Eventos — A&amp;B</title>
+<title>Workflow Clube Sírio - A&amp;B, Eventos e Gestão de Contratos</title>
 <style>
   :root{
     --navy:#C4161C; --navy-dark:#9E1016; --gold:#C9A227; --ice:#E7E7E7; --ice-light:#F5F5F5;
@@ -436,6 +436,15 @@
 .comp-tab{width:100%;font-size:.8rem;} .comp-tab td,.comp-tab th{white-space:nowrap;} .comp-tab td.n,.comp-tab th.n{text-align:right;}
 .comp-tab tr.tot td{font-weight:bold;background:var(--ice-light);} .comp-tab td.pos{color:var(--green);} .comp-tab td.neg{color:var(--red);}
 .comp-wrap{overflow-x:auto;margin-bottom:1rem;}
+.gc-b{display:inline-block;padding:.1rem .5rem;border-radius:10px;font-size:.7rem;font-weight:bold;white-space:nowrap;}
+.gc-ok{background:var(--green-bg);color:var(--green);} .gc-al{background:var(--amber-bg);color:var(--amber);} .gc-er{background:var(--red-bg);color:var(--red);} .gc-nu{background:var(--ice);color:var(--gray);}
+.gc-info{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:.5rem .9rem;background:var(--ice-light);border:1px solid var(--border);border-radius:8px;padding:.7rem .9rem;margin:.4rem 0 .8rem;font-size:.82rem;}
+.gc-info b{display:block;font-size:.66rem;text-transform:uppercase;color:var(--gray);font-weight:bold;}
+.gc-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.7rem;margin:.6rem 0 1rem;}
+.gc-kpi{border:1px solid var(--border);border-radius:8px;padding:.6rem .8rem;background:#fff;} .gc-kpi b{display:block;font-size:1.5rem;color:var(--navy);} .gc-kpi span{font-size:.72rem;color:var(--gray);}
+.gc-kpi.er b{color:var(--red);} .gc-kpi.al b{color:var(--amber);}
+.gc-chip{display:inline-block;background:var(--ice);border-radius:10px;padding:.05rem .5rem;margin:.05rem;font-size:.72rem;}
+.gc-tw{overflow-x:auto;margin-bottom:.6rem;} .gc-tw table{font-size:.8rem;} .gc-act{display:flex;gap:.3rem;} .gc-arq{font-size:.72rem;color:var(--gray);margin-top:.2rem;}
 </style>
 <style id="layout-2niveis">
 /* ===== LAYOUT DE DOIS NÍVEIS: grupos no topo + submenus na lateral ===== */
@@ -944,7 +953,7 @@
     <div class="topbar-top">
       <div>
         <img id="app-logo" alt="Logo" style="max-height:54px;width:auto;display:none;margin-bottom:8px;background:#fff;padding:5px 9px;border-radius:7px;">
-        <h1>Workflow de Eventos — Mão de Obra e Insumos A&amp;B</h1>
+        <h1>Workflow Clube Sírio - A&amp;B, Eventos e Gestão de Contratos</h1>
         <p>Solicitação, aprovação e comparativo previsto x realizado — Clube Sírio</p>
         <p style="font-size:.68rem;color:#7A85BF;margin-top:-.3rem;"><span id="marca-conteudo">carregando…</span></p>
       </div>
@@ -969,6 +978,10 @@
       <button class="tab-btn" data-tab="indicadores" data-grupo="analise">Indicadores</button>
       <button class="tab-btn" data-tab="cmv" data-grupo="analise">CMV</button>
       <button class="tab-btn" data-tab="graficos" data-grupo="analise">Gráficos</button>
+      <span class="tab-grupo" data-grupo-label="contratos">Gestão de contratos</span>
+      <button class="tab-btn" data-tab="gc-epi" data-grupo="contratos">EPI</button>
+      <button class="tab-btn" data-tab="gc-contratos" data-grupo="contratos">Contratos</button>
+      <button class="tab-btn" data-tab="gc-relatorio" data-grupo="contratos">Relatório</button>
       <span class="tab-grupo" data-grupo-label="cadastro">Cadastros</span>
       <button class="tab-btn" data-tab="produtos" data-grupo="cadastro">Produtos</button>
       <button class="tab-btn" data-tab="fichatecnica" data-grupo="cadastro">Ficha Técnica</button>
@@ -987,7 +1000,7 @@
       <img id="login-logo" class="lg-logo" alt="Clube Sírio">
       <svg class="lg-estrela" viewBox="-12 -12 24 24" aria-hidden="true"><rect x="-6" y="-6" width="12" height="12"/><rect x="-6" y="-6" width="12" height="12" transform="rotate(45)"/></svg>
       <h2>Clube Sírio</h2>
-      <p class="lg-sub">Workflow de Eventos · Mão de Obra e Insumos A&amp;B</p>
+      <p class="lg-sub">Workflow Clube Sírio - A&amp;B, Eventos e Gestão de Contratos</p>
       <label for="auth-email">E-mail ou usuário</label>
       <input type="text" id="auth-email" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="seu.nome@sirio.org.br">
       <label for="auth-senha">Senha</label>
@@ -1955,6 +1968,55 @@ teresa cristina - teresa.cristina@sirio.org.br"></textarea>
     </div>
 
     <!-- ============ TAB: INDICADORES ============ -->
+    <div class="panel" id="panel-gc-epi">
+      <div class="card">
+        <h2 id="gce-titulo">Cadastro de EPI por contrato</h2>
+        <p class="subtle">Todo EPI fica vinculado a um contrato, proposta ou termo cadastrado em <strong>Contratos</strong>. Escolha o número do contrato para carregar os dados dele.</p>
+        <div id="gce-aviso" class="hint" style="display:none;color:var(--red);text-transform:none;font-weight:normal;margin-bottom:.5rem;">Nenhum contrato cadastrado. Cadastre o contrato primeiro, na opção Contratos.</div>
+        <div class="row3"><div><label>Nº do contrato *</label><select id="gce-contrato"></select></div><div></div><div></div></div>
+        <div class="gc-info" id="gce-info"><div>Selecione um contrato.</div></div>
+        <div class="row3"><div><label>Nome da pessoa *</label><input type="text" id="gce-nome" placeholder="Nome completo"></div><div><label>CPF *</label><input type="text" id="gce-cpf" maxlength="14" placeholder="000.000.000-00" inputmode="numeric"></div><div><label>Função *</label><input type="text" id="gce-funcao" placeholder="Ex.: Auxiliar de limpeza"></div></div>
+        <div class="row3"><div><label>Setor da pessoa *</label><select id="gce-setor"></select></div><div><label>Data de entrega do EPI</label><input type="date" id="gce-entrega"></div><div><label>Validade do EPI entregue *</label><input type="date" id="gce-validade"></div></div>
+        <div class="row3"><div><label>Vencimento do EPI (troca) *</label><input type="date" id="gce-venc"></div><div><label>Termo de entrega assinado (.pdf, .txt, .jpeg, .xlsx)</label><input type="file" id="gce-arq" accept=".pdf,.txt,.jpg,.jpeg,.xlsx"><div class="gc-arq" id="gce-arq-atual"></div></div><div></div></div>
+        <label>Itens de EPI necessários para a pessoa * <span class="subtle" style="font-weight:normal;">(um item por linha, com tamanho e quantidade)</span></label>
+        <textarea id="gce-itens" rows="4" placeholder="Bota de segurança nº 42 — 1 par&#10;Luva nitrílica M — 2 pares&#10;Óculos de proteção — 1"></textarea>
+        <div style="display:flex;gap:.6rem;margin-top:.8rem;"><button class="btn gold" type="button" id="gce-salvar">Salvar EPI</button><button class="btn secondary" type="button" id="gce-cancelar" style="display:none;">Cancelar edição</button></div>
+      </div>
+      <div class="card">
+        <h2>EPIs cadastrados</h2>
+        <div class="row3"><div><label>Buscar</label><input type="text" id="gce-busca" placeholder="Pessoa, CPF, função, contrato..."></div><div><label>Situação</label><select id="gce-fsit"></select></div><div><label>Setor</label><select id="gce-fset"></select></div></div>
+        <div class="hint" id="gce-cont" style="text-transform:none;font-weight:normal;margin:.3rem 0;"></div>
+        <div class="gc-tw"><table><thead><tr><th>Contrato</th><th>Pessoa</th><th>CPF</th><th>Função</th><th>Setor</th><th>Itens de EPI</th><th>Validade</th><th>Vencimento</th><th>Termo</th><th></th></tr></thead><tbody id="gce-corpo"></tbody></table></div>
+      </div>
+    </div>
+    <div class="panel" id="panel-gc-contratos">
+      <div class="card">
+        <h2 id="gcc-titulo">Registro de contrato</h2>
+        <p class="subtle">O número do contrato é gerado automaticamente ao salvar (sequencial e único) e é o que liga o contrato aos EPIs.</p>
+        <div class="row3"><div><label>Nº do contrato</label><input type="text" id="gcc-num" readonly value="Gerado ao salvar"></div><div><label>Data do contrato *</label><input type="date" id="gcc-data"></div><div><label>Vigência (vencimento) *</label><input type="date" id="gcc-vig"></div></div>
+        <div class="row3"><div><label>Período de renovação *</label><select id="gcc-ren"></select></div><div><label>Status *</label><select id="gcc-status"></select></div><div><label>Assinaturas *</label><select id="gcc-ass"></select></div></div>
+        <div class="row3"><div><label>Tipo de contrato *</label><select id="gcc-tipo"></select></div><div><label>Setor responsável pelo contrato *</label><select id="gcc-setor"></select></div><div><label>Contratado / objeto</label><input type="text" id="gcc-obj" placeholder="Empresa, pessoa ou assunto do contrato"></div></div>
+        <div><label>Contrato (.pdf, .txt, .jpeg ou .xlsx, até 4 MB)</label><input type="file" id="gcc-arq" accept=".pdf,.txt,.jpg,.jpeg,.xlsx"><div class="gc-arq" id="gcc-arq-atual"></div></div>
+        <div style="display:flex;gap:.6rem;margin-top:.8rem;"><button class="btn gold" type="button" id="gcc-salvar">Salvar contrato</button><button class="btn secondary" type="button" id="gcc-cancelar" style="display:none;">Cancelar edição</button></div>
+      </div>
+      <div class="card">
+        <h2>Contratos cadastrados</h2>
+        <div class="row3"><div><label>Buscar</label><input type="text" id="gcc-busca" placeholder="Nº, contratado, tipo, setor..."></div><div><label>Status</label><select id="gcc-fstatus"></select></div><div><label>Tipo</label><select id="gcc-ftipo"></select></div></div>
+        <div class="row3"><div><label>Setor</label><select id="gcc-fsetor"></select></div><div><label>Vigência</label><select id="gcc-fvig"></select></div><div></div></div>
+        <div class="hint" id="gcc-cont" style="text-transform:none;font-weight:normal;margin:.3rem 0;"></div>
+        <div class="gc-tw"><table><thead><tr><th>Nº</th><th>Contratado / objeto</th><th>Data</th><th>Vigência</th><th>Renovação</th><th>Status</th><th>Assinaturas</th><th>Tipo</th><th>Setor</th><th>Documento</th><th></th></tr></thead><tbody id="gcc-corpo"></tbody></table></div>
+      </div>
+    </div>
+    <div class="panel" id="panel-gc-relatorio">
+      <div class="card">
+        <h2>Relatório — Gestão de contratos e EPI</h2>
+        <div class="row3"><div><label>Data do contrato — de</label><input type="date" id="gcr-de"></div><div><label>até</label><input type="date" id="gcr-ate"></div><div><label>Setor responsável</label><select id="gcr-setor"></select></div></div>
+        <div class="row3"><div><label>Tipo de contrato</label><select id="gcr-tipo"></select></div><div><label>Status</label><select id="gcr-status"></select></div><div style="display:flex;align-items:end;gap:.5rem;flex-wrap:wrap;"><button class="btn secondary sm" type="button" id="gcr-limpar" style="margin:0;">Limpar filtros</button></div></div>
+        <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.5rem;"><button class="btn gold sm" type="button" id="gcr-x-c">Exportar contratos (Excel/CSV)</button><button class="btn gold sm" type="button" id="gcr-x-e">Exportar EPI (Excel/CSV)</button><button class="btn gold sm" type="button" id="gcr-x-r">Exportar resumo por setor (Excel/CSV)</button></div>
+      </div>
+      <div id="gcr-corpo"></div>
+    </div>
+
     <div class="panel" id="panel-graficos">
       <div class="quadro-ctrl"><button class="btn secondary sm" type="button" onclick="quadrosTodos('panel-graficos',false)">Expandir todos</button><button class="btn secondary sm" type="button" onclick="quadrosTodos('panel-graficos',true)">Minimizar todos</button></div>
       <div class="assunto">Comparativo</div>
@@ -7186,7 +7248,7 @@ function montarRelatorioGraficos(){
 <div class="sub">Clube Sírio — Alimentos e Bebidas · Mês selecionado: <strong>${esc(rotulo)}</strong> · receita, mão de obra, CMV, eventos e fechamento</div></div>
 <div class="sub">Gerado em ${esc(agora)}${quem?' por '+esc(quem):''}</div></div>
 ${corpo}
-<div class="rel-rodape">Workflow de Eventos A&amp;B · ${typeof VERSAO_FERRAMENTA!=='undefined'?esc(VERSAO_FERRAMENTA):''} · valores do momento da geração, para o mês escolhido na aba Gráficos.</div>
+<div class="rel-rodape">Workflow Clube Sírio - A&amp;B, Eventos e Gestão de Contratos · ${typeof VERSAO_FERRAMENTA!=='undefined'?esc(VERSAO_FERRAMENTA):''} · valores do momento da geração, para o mês escolhido na aba Gráficos.</div>
 </div></body></html>`;
 }
 function exportarGraficosPDF(){
@@ -7620,7 +7682,7 @@ function montarRelatorioConf(){
 <div class="sub">Gerado em ${esc(agora)}${quem?' por '+esc(quem):''}</div></div>
 <div class="rel-filtros"><strong>Filtros aplicados:</strong> ${esc(filtros.join(' · '))} · <strong>${nLinhas}</strong> linha(s) no relatório</div>
 <section class="rel-mes">${c.outerHTML}</section>
-<div class="rel-rodape">Workflow de Eventos A&amp;B · ${typeof VERSAO_FERRAMENTA!=='undefined'?esc(VERSAO_FERRAMENTA):''} · valores do momento da geração, com os filtros que estavam em tela.</div>
+<div class="rel-rodape">Workflow Clube Sírio - A&amp;B, Eventos e Gestão de Contratos · ${typeof VERSAO_FERRAMENTA!=='undefined'?esc(VERSAO_FERRAMENTA):''} · valores do momento da geração, com os filtros que estavam em tela.</div>
 </div></body></html>`;
 }
 function exportarConfPDF(){
@@ -10462,7 +10524,7 @@ function montarRelatorioDia(iso){
 <h2>Produção consolidada — Bar</h2>${tabCons('Bar')}
 <div class="rodape">Cozinha e Bar são separados automaticamente pelo cadastro da Ficha Técnica (itens "bebidas" vão para o Bar) e pelo nome do item; confira os que não forem do cadastro. Quantidades conforme a solicitação aprovada.</div>
 ${fichas}
-<div class="rodape">Workflow de Eventos A&amp;B · relatório do dia ${esc(fmtDataBR(iso))}</div>
+<div class="rodape">Workflow Clube Sírio - A&amp;B, Eventos e Gestão de Contratos · relatório do dia ${esc(fmtDataBR(iso))}</div>
 </div></body></html>`;
 }
 function exportarRelatorioDia(){
@@ -15427,7 +15489,7 @@ function montarRelatorioMeses(ids, titulo){
 <div class="sub">Clube Sírio — Alimentos e Bebidas · Receita − CMV − Mão de obra cooperada − Folha CLT − Despesas gerais</div></div>
 <div class="sub">Gerado em ${esc(agora)}${quem?' por '+esc(quem):''}</div></div>
 ${secoes}
-<div class="rel-rodape">Workflow de Eventos A&amp;B · ${typeof VERSAO_FERRAMENTA!=='undefined'?esc(VERSAO_FERRAMENTA):''} · valores do momento da geração. Setembro é mês em curso: CMV rateado por dia e folha CLT com agosto como referência até o fechamento.</div>
+<div class="rel-rodape">Workflow Clube Sírio - A&amp;B, Eventos e Gestão de Contratos · ${typeof VERSAO_FERRAMENTA!=='undefined'?esc(VERSAO_FERRAMENTA):''} · valores do momento da geração. Setembro é mês em curso: CMV rateado por dia e folha CLT com agosto como referência até o fechamento.</div>
 </div></body></html>`;
 }
 
@@ -15653,6 +15715,7 @@ function iniciarSistema(){ return loadAll().then(async ()=>{
     {key:'fluxo',    label:'Fluxo do evento'},
     {key:'operacao', label:'Operação diária'},
     {key:'analise',  label:'Análise'},
+    {key:'contratos',label:'Gestão de contratos'},
     {key:'cadastro', label:'Cadastros'},
     {key:'sistema',  label:'Sistema'}
   ];
@@ -16572,6 +16635,260 @@ function compCsv(){
   box.querySelectorAll('table').forEach(function(t){ L.push(t.dataset.t); t.querySelectorAll('tr').forEach(tr=>L.push([].map.call(tr.children,td=>'"'+td.textContent.replace(/"/g,'""')+'"').join(';'))); L.push(''); });
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff'+L.join('\n')], {type:'text/csv;charset=utf-8'})); a.download = 'comparativo_mensal_por_setor.csv'; a.click();
 }
+</script>
+
+<script>
+/* ===== GESTÃO DE CONTRATOS: contratos, EPI e relatório ===== */
+const GC_SETORES = ['Administrativo','Financeiro','RH e DP','Social','Esportivo','Engenharia e Manutenção','Limpeza','Zeladoria','Secretaria Social','Contabilidade e Controladoria','Marketing','Jurídico','Eventos'];
+const GC_ABREV = {'Engenharia e Manutenção':'Eng. e Manut.','Contabilidade e Controladoria':'Contab. e Control.','Secretaria Social':'Sec. Social','Administrativo':'Administ.'};
+const GC_TIPOS = ['Colaborador PJ','Empresa Fornecedora de Serviços','Colaborador contratado por empresa Fornecedora de Serviços','Proposta Pontual','Colaborador CLT'];
+const GC_REN = ['Mensal','Anual','Automática'], GC_STATUS = ['Pendente','Concluído','Não iniciado'], GC_ASS = ['Concluída','Pendente'];
+const GC_CORES = ['#C4161C','#C9A227','#2E7D5B','#3B6FB6','#8E5BB5','#E67E22','#5B6373','#17A2B8'];
+const GC = { contratos:[], epi:[], ok:false, editC:null, editE:null, arqC:null, arqE:null };
+const $g = id => document.getElementById(id);
+const gcE = x => grafEsc(x);
+function gcOpts(arr, ph){ return (ph!=null ? '<option value="">'+ph+'</option>' : '') + arr.map(x=>'<option value="'+gcE(x)+'">'+gcE(x)+'</option>').join(''); }
+function gcDias(iso){ if(!iso) return null; const h = new Date(); h.setHours(0,0,0,0); return Math.round((new Date(iso+'T00:00:00') - h)/864e5); }
+function gcSit(iso){ const d = gcDias(iso); if(d==null) return {k:'nu', t:'Sem data'};
+  if(d < 0) return {k:'er', t:'Vencido há '+(-d)+' d'}; if(d <= 30) return {k:'al', t:'Vence em '+d+' d'}; return {k:'ok', t:'No prazo'}; }
+function gcBadge(sit){ return '<span class="gc-b gc-'+sit.k+'">'+sit.t+'</span>'; }
+function gcSitChave(iso){ const d = gcDias(iso); return d==null ? 'Sem data' : d < 0 ? 'Vencido' : d <= 30 ? 'Vence em 30 dias' : 'No prazo'; }
+function gcCpfOk(c){ c = String(c).replace(/\D/g,''); if(c.length!==11 || /^(\d)\1+$/.test(c)) return false;
+  for(let t=9;t<11;t++){ let s=0; for(let i=0;i<t;i++) s += c[i]*(t+1-i); if(+c[t] !== (s*10)%11%10) return false; } return true; }
+function gcCpfMask(v){ v = v.replace(/\D/g,'').slice(0,11); return v.replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d{1,2})$/,'$1-$2'); }
+async function gcCarregar(){
+  try{ const a = await lerGrande('gc_contratos'), b = await lerGrande('gc_epi');
+    GC.contratos = a ? JSON.parse(a) : []; GC.epi = b ? JSON.parse(b) : []; GC.ok = true; }
+  catch(e){ console.error(e); showModal('Gestão de contratos','Não foi possível ler os dados salvos. Recarregue a página.',true); }
+}
+/* grava lendo a versão atual do servidor e aplicando só a mudança deste usuário */
+async function gcGravar(chave, item, remover){
+  let atual = []; try{ const t = await lerGrande(chave); atual = t ? JSON.parse(t) : []; }catch(e){ return null; }
+  const i = atual.findIndex(x=>x.id===item.id);
+  if(remover){ if(i >= 0) atual.splice(i,1); }
+  else if(i >= 0) atual[i] = item;
+  else { if(chave==='gc_contratos' && !item.numero){
+      const mx = atual.reduce((m,c)=>Math.max(m, parseInt(String(c.numero||'').replace(/\D/g,''),10)||0), 0);
+      item.numero = 'CT-' + String(mx+1).padStart(4,'0'); }
+    atual.push(item); }
+  const ok = await salvarChave(chave, JSON.stringify(atual), chave==='gc_epi' ? 'EPI' : 'Contratos');
+  if(!ok) return null; return atual;
+}
+function gcLerArq(inp, cb){
+  const f = inp.files[0]; if(!f){ cb(null); return; }
+  if(!/\.(pdf|txt|jpe?g|xlsx)$/i.test(f.name)){ showModal('Arquivo não aceito','Use arquivos .pdf, .txt, .jpeg/.jpg ou .xlsx.',true); inp.value=''; cb(null); return; }
+  if(f.size > 4*1048576){ showModal('Arquivo grande demais','O limite é de 4 MB por arquivo.',true); inp.value=''; cb(null); return; }
+  const r = new FileReader(); r.onload = ()=>cb({nome:f.name, tam:f.size, dados:r.result}); r.onerror = ()=>cb(null); r.readAsDataURL(f);
+}
+async function gcSalvarArq(id, pref, arq, antigo){
+  if(!arq) return antigo || null;
+  const key = 'gc_arq_' + pref + '_' + id;
+  const ok = await salvarChave(key, arq.dados, 'documento ' + arq.nome); if(!ok) return undefined;
+  return {nome:arq.nome, tam:arq.tam, key:key};
+}
+async function gcAbrirArq(key, nome){
+  const d = await lerGrande(key); const m = d && /^data:([^;]*);base64,([\s\S]*)$/.exec(d);
+  if(!m){ showModal('Documento','O arquivo não foi encontrado no servidor.',true); return; }
+  const bin = atob(m[2]), u8 = new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u8[i] = bin.charCodeAt(i);
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([u8],{type:m[1]})); a.download = nome; a.target = '_blank';
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href), 60000);
+}
+async function gcApagarArq(arq){ if(arq && arq.key) try{ await window.storage.delete(arq.key, true); }catch(e){} }
+const gcArqLink = a => a ? '<a href="#" data-arq="'+gcE(a.key)+'" data-nome="'+gcE(a.nome)+'">'+gcE(a.nome.length>22 ? a.nome.slice(0,20)+'…' : a.nome)+'</a>' : '<span class="subtle">—</span>';
+function gcCsv(nome, cab, linhas){
+  const q = v => '"' + String(v==null?'':v).replace(/"/g,'""') + '"';
+  const t = [cab].concat(linhas).map(l=>l.map(q).join(';')).join('\r\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff'+t],{type:'text/csv;charset=utf-8'})); a.download = nome + '.csv';
+  document.body.appendChild(a); a.click(); a.remove();
+}
+/* ---------------- CONTRATOS ---------------- */
+function gcInitSelects(){
+  if($g('gcc-ren').dataset.ok) return; $g('gcc-ren').dataset.ok = '1';
+  $g('gcc-ren').innerHTML = gcOpts(GC_REN,'Selecione...'); $g('gcc-status').innerHTML = gcOpts(GC_STATUS,'Selecione...'); $g('gcc-ass').innerHTML = gcOpts(GC_ASS,'Selecione...');
+  $g('gcc-tipo').innerHTML = gcOpts(GC_TIPOS,'Selecione...'); $g('gcc-setor').innerHTML = gcOpts(GC_SETORES,'Selecione...');
+  $g('gcc-fstatus').innerHTML = gcOpts(GC_STATUS,'Todos'); $g('gcc-ftipo').innerHTML = gcOpts(GC_TIPOS,'Todos'); $g('gcc-fsetor').innerHTML = gcOpts(GC_SETORES,'Todos');
+  $g('gcc-fvig').innerHTML = '<option value="">Todas</option><option>Vencido</option><option>Vence em 30 dias</option><option>No prazo</option>';
+  $g('gce-setor').innerHTML = gcOpts(GC_SETORES,'Selecione...'); $g('gce-fset').innerHTML = gcOpts(GC_SETORES,'Todos');
+  $g('gce-fsit').innerHTML = '<option value="">Todas</option><option>Vencido</option><option>Vence em 30 dias</option><option>No prazo</option>';
+  $g('gcr-setor').innerHTML = gcOpts(GC_SETORES,'Todos'); $g('gcr-tipo').innerHTML = gcOpts(GC_TIPOS,'Todos'); $g('gcr-status').innerHTML = gcOpts(GC_STATUS,'Todos');
+}
+function gcLimparContrato(){
+  GC.editC = null; GC.arqC = null; $g('gcc-titulo').textContent = 'Registro de contrato'; $g('gcc-num').value = 'Gerado ao salvar';
+  ['gcc-data','gcc-vig','gcc-ren','gcc-status','gcc-ass','gcc-tipo','gcc-setor','gcc-obj','gcc-arq'].forEach(id=>{ $g(id).value = ''; });
+  $g('gcc-arq-atual').textContent = ''; $g('gcc-cancelar').style.display = 'none'; $g('gcc-salvar').textContent = 'Salvar contrato';
+}
+function gcRenderContratos(){
+  const q = ($g('gcc-busca').value||'').toLowerCase(), fs = $g('gcc-fstatus').value, ft = $g('gcc-ftipo').value, fe = $g('gcc-fsetor').value, fv = $g('gcc-fvig').value;
+  const l = GC.contratos.filter(c=> (!q || [c.numero,c.objeto,c.tipo,c.setor].join(' ').toLowerCase().indexOf(q) >= 0) && (!fs || c.status===fs) && (!ft || c.tipo===ft) && (!fe || c.setor===fe) && (!fv || gcSitChave(c.vigencia)===fv))
+    .sort((a,b)=>String(b.numero).localeCompare(String(a.numero)));
+  $g('gcc-cont').textContent = l.length + ' de ' + GC.contratos.length + ' contrato(s).';
+  $g('gcc-corpo').innerHTML = l.length ? l.map(c=>'<tr><td><strong>'+gcE(c.numero)+'</strong></td><td>'+gcE(c.objeto||'—')+'</td><td>'+fmtDataBR(c.data)+'</td><td>'+fmtDataBR(c.vigencia)+'<br>'+gcBadge(gcSit(c.vigencia))+'</td><td>'+gcE(c.renovacao)+'</td><td>'+gcE(c.status)+'</td><td>'+gcE(c.assinaturas)+'</td><td>'+gcE(c.tipo)+'</td><td>'+gcE(c.setor)+'</td><td>'+gcArqLink(c.arquivo)+'</td><td><div class="gc-act"><button class="btn secondary sm" data-ed="'+c.id+'">Editar</button><button class="btn secondary sm" data-ex="'+c.id+'">Excluir</button></div></td></tr>').join('')
+    : '<tr><td colspan="11" class="subtle">Nenhum contrato encontrado.</td></tr>';
+}
+async function gcSalvarContrato(){
+  const v = id => $g(id).value.trim(), btn = $g('gcc-salvar');
+  const f = {data:v('gcc-data'), vigencia:v('gcc-vig'), renovacao:v('gcc-ren'), status:v('gcc-status'), assinaturas:v('gcc-ass'), tipo:v('gcc-tipo'), setor:v('gcc-setor'), objeto:v('gcc-obj')};
+  if(!f.data || !f.vigencia || !f.renovacao || !f.status || !f.assinaturas || !f.tipo || !f.setor){ showModal('Campos obrigatórios','Preencha data, vigência, renovação, status, assinaturas, tipo e setor responsável.',true); return; }
+  if(f.vigencia < f.data){ showModal('Vigência inválida','A vigência não pode ser anterior à data do contrato.',true); return; }
+  btn.disabled = true;
+  try{
+    const ant = GC.editC ? GC.contratos.find(x=>x.id===GC.editC) : null, id = ant ? ant.id : 'ct_' + Date.now() + '_' + Math.floor(Math.random()*1000);
+    const arq = await gcSalvarArq(id, 'c', GC.arqC, ant && ant.arquivo); if(arq === undefined) return;
+    const it = Object.assign({}, ant || {}, f, {id:id, arquivo:arq, atualizadoPor:(typeof currentUserName!=='undefined'?currentUserName:''), atualizadoEm:new Date().toISOString()});
+    if(!ant) it.criadoEm = it.atualizadoEm;
+    const lista = await gcGravar('gc_contratos', it, false); if(!lista) return;
+    GC.contratos = lista; const salvo = lista.find(x=>x.id===id);
+    showToast('Contrato ' + (salvo ? salvo.numero : '') + ' salvo.'); gcLimparContrato(); gcRenderContratos();
+  } finally { btn.disabled = false; }
+}
+function gcEditarContrato(id){
+  const c = GC.contratos.find(x=>x.id===id); if(!c) return; GC.editC = id; GC.arqC = null;
+  $g('gcc-titulo').textContent = 'Editando contrato ' + c.numero; $g('gcc-num').value = c.numero;
+  $g('gcc-data').value = c.data; $g('gcc-vig').value = c.vigencia; $g('gcc-ren').value = c.renovacao; $g('gcc-status').value = c.status; $g('gcc-ass').value = c.assinaturas;
+  $g('gcc-tipo').value = c.tipo; $g('gcc-setor').value = c.setor; $g('gcc-obj').value = c.objeto || ''; $g('gcc-arq').value = '';
+  $g('gcc-arq-atual').textContent = c.arquivo ? 'Documento atual: ' + c.arquivo.nome + ' (envie outro para substituir)' : '';
+  $g('gcc-cancelar').style.display = ''; $g('gcc-salvar').textContent = 'Salvar alterações'; $g('gcc-titulo').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function gcExcluirContrato(id){
+  const c = GC.contratos.find(x=>x.id===id); if(!c) return;
+  const n = GC.epi.filter(e=>e.contratoId===id).length;
+  if(n){ showModal('Contrato com EPI vinculado','O contrato '+c.numero+' tem '+n+' cadastro(s) de EPI. Exclua ou mude esses EPIs antes.',true); return; }
+  confirmar('Excluir contrato','Excluir o contrato <strong>'+gcE(c.numero)+'</strong>? Esta ação não pode ser desfeita.','contrato', async function(){
+    const l = await gcGravar('gc_contratos', {id:id}, true); if(!l) return; await gcApagarArq(c.arquivo); GC.contratos = l; gcRenderContratos(); showToast('Contrato excluído.'); });
+}
+/* ---------------- EPI ---------------- */
+function gcPopularContratosEpi(){
+  const sel = $g('gce-contrato'), g = sel.value;
+  const l = GC.contratos.slice().sort((a,b)=>String(a.numero).localeCompare(String(b.numero)));
+  sel.innerHTML = '<option value="">Selecione o contrato...</option>' + l.map(c=>'<option value="'+c.id+'">'+gcE(c.numero)+' — '+gcE(c.objeto || c.tipo)+'</option>').join('');
+  sel.value = l.some(c=>c.id===g) ? g : ''; $g('gce-aviso').style.display = l.length ? 'none' : ''; gcInfoContrato();
+}
+function gcInfoContrato(){
+  const c = GC.contratos.find(x=>x.id===$g('gce-contrato').value), b = $g('gce-info');
+  if(!c){ b.innerHTML = '<div>Selecione um contrato.</div>'; return; }
+  const it = (t,v)=>'<div><b>'+t+'</b>'+v+'</div>';
+  b.innerHTML = it('Nº do contrato',gcE(c.numero)) + it('Contratado / objeto',gcE(c.objeto||'—')) + it('Data do contrato',fmtDataBR(c.data)) + it('Vigência',fmtDataBR(c.vigencia)+' '+gcBadge(gcSit(c.vigencia))) +
+    it('Período de renovação',gcE(c.renovacao)) + it('Status',gcE(c.status)) + it('Assinaturas',gcE(c.assinaturas)) + it('Tipo de contrato',gcE(c.tipo)) + it('Setor responsável',gcE(c.setor)) + it('Documento',gcArqLink(c.arquivo));
+}
+function gcLimparEpi(){
+  GC.editE = null; GC.arqE = null; $g('gce-titulo').textContent = 'Cadastro de EPI por contrato';
+  ['gce-contrato','gce-nome','gce-cpf','gce-funcao','gce-setor','gce-entrega','gce-validade','gce-venc','gce-arq','gce-itens'].forEach(id=>{ $g(id).value = ''; });
+  $g('gce-arq-atual').textContent = ''; $g('gce-cancelar').style.display = 'none'; $g('gce-salvar').textContent = 'Salvar EPI'; gcInfoContrato();
+}
+function gcRenderEpi(){
+  const q = ($g('gce-busca').value||'').toLowerCase(), fs = $g('gce-fsit').value, fe = $g('gce-fset').value;
+  const l = GC.epi.filter(e=> (!q || [e.nome,e.cpf,e.funcao,e.contratoNumero,e.itens].join(' ').toLowerCase().indexOf(q) >= 0) && (!fs || gcSitChave(e.vencimento)===fs) && (!fe || e.setor===fe))
+    .sort((a,b)=>String(a.vencimento).localeCompare(String(b.vencimento)));
+  $g('gce-cont').textContent = l.length + ' de ' + GC.epi.length + ' cadastro(s), ordenados pelo vencimento.';
+  $g('gce-corpo').innerHTML = l.length ? l.map(e=>'<tr><td><strong>'+gcE(e.contratoNumero)+'</strong></td><td>'+gcE(e.nome)+'</td><td>'+gcE(e.cpf)+'</td><td>'+gcE(e.funcao)+'</td><td>'+gcE(e.setor)+'</td><td>'+String(e.itens||'').split('\n').filter(Boolean).map(x=>'<span class="gc-chip">'+gcE(x)+'</span>').join('')+'</td><td>'+fmtDataBR(e.validade)+'</td><td>'+fmtDataBR(e.vencimento)+'<br>'+gcBadge(gcSit(e.vencimento))+'</td><td>'+gcArqLink(e.termo)+'</td><td><div class="gc-act"><button class="btn secondary sm" data-eed="'+e.id+'">Editar</button><button class="btn secondary sm" data-eex="'+e.id+'">Excluir</button></div></td></tr>').join('')
+    : '<tr><td colspan="10" class="subtle">Nenhum EPI cadastrado.</td></tr>';
+}
+async function gcSalvarEpi(){
+  const v = id => $g(id).value.trim(), btn = $g('gce-salvar'), c = GC.contratos.find(x=>x.id===v('gce-contrato'));
+  if(!c){ showModal('Contrato obrigatório','Escolha o número do contrato. Todo EPI precisa estar vinculado a um contrato.',true); return; }
+  const f = {nome:v('gce-nome'), cpf:v('gce-cpf'), funcao:v('gce-funcao'), setor:v('gce-setor'), entrega:v('gce-entrega'), validade:v('gce-validade'), vencimento:v('gce-venc'), itens:$g('gce-itens').value.split('\n').map(x=>x.trim()).filter(Boolean).join('\n')};
+  if(!f.nome || !f.cpf || !f.funcao || !f.setor || !f.validade || !f.vencimento || !f.itens){ showModal('Campos obrigatórios','Preencha nome, CPF, função, setor, itens de EPI, validade e vencimento.',true); return; }
+  if(!gcCpfOk(f.cpf)){ showModal('CPF inválido','Confira o CPF informado.',true); return; }
+  btn.disabled = true;
+  try{
+    const ant = GC.editE ? GC.epi.find(x=>x.id===GC.editE) : null, id = ant ? ant.id : 'ep_' + Date.now() + '_' + Math.floor(Math.random()*1000);
+    const arq = await gcSalvarArq(id, 'e', GC.arqE, ant && ant.termo); if(arq === undefined) return;
+    const it = Object.assign({}, ant || {}, f, {id:id, contratoId:c.id, contratoNumero:c.numero, termo:arq, atualizadoPor:(typeof currentUserName!=='undefined'?currentUserName:''), atualizadoEm:new Date().toISOString()});
+    const lista = await gcGravar('gc_epi', it, false); if(!lista) return;
+    GC.epi = lista; showToast('EPI salvo.'); gcLimparEpi(); gcRenderEpi();
+  } finally { btn.disabled = false; }
+}
+function gcEditarEpi(id){
+  const e = GC.epi.find(x=>x.id===id); if(!e) return; GC.editE = id; GC.arqE = null; gcPopularContratosEpi();
+  $g('gce-titulo').textContent = 'Editando EPI de ' + e.nome; $g('gce-contrato').value = e.contratoId; gcInfoContrato();
+  $g('gce-nome').value = e.nome; $g('gce-cpf').value = e.cpf; $g('gce-funcao').value = e.funcao; $g('gce-setor').value = e.setor; $g('gce-entrega').value = e.entrega || '';
+  $g('gce-validade').value = e.validade; $g('gce-venc').value = e.vencimento; $g('gce-itens').value = e.itens; $g('gce-arq').value = '';
+  $g('gce-arq-atual').textContent = e.termo ? 'Termo atual: ' + e.termo.nome + ' (envie outro para substituir)' : '';
+  $g('gce-cancelar').style.display = ''; $g('gce-salvar').textContent = 'Salvar alterações'; $g('gce-titulo').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function gcExcluirEpi(id){
+  const e = GC.epi.find(x=>x.id===id); if(!e) return;
+  confirmar('Excluir EPI','Excluir o cadastro de EPI de <strong>'+gcE(e.nome)+'</strong>?','EPI', async function(){
+    const l = await gcGravar('gc_epi', {id:id}, true); if(!l) return; await gcApagarArq(e.termo); GC.epi = l; gcRenderEpi(); showToast('EPI excluído.'); });
+}
+/* ---------------- RELATÓRIO ---------------- */
+function gcFiltrosRel(){
+  const de = $g('gcr-de').value, ate = $g('gcr-ate').value, se = $g('gcr-setor').value, ti = $g('gcr-tipo').value, st = $g('gcr-status').value;
+  const cs = GC.contratos.filter(c=> (!de || c.data >= de) && (!ate || c.data <= ate) && (!se || c.setor===se) && (!ti || c.tipo===ti) && (!st || c.status===st));
+  const ids = new Set(cs.map(c=>c.id)); return { cs:cs, es:GC.epi.filter(e=>ids.has(e.contratoId)) };
+}
+function gcContar(lista, f, ordem){ const m = {}; lista.forEach(x=>{ const k = f(x) || '—'; m[k] = (m[k]||0) + 1; }); const ks = ordem ? ordem.filter(k=>m[k]).concat(Object.keys(m).filter(k=>ordem.indexOf(k)<0)) : Object.keys(m).sort((a,b)=>m[b]-m[a]); return ks.map((k,i)=>({rotulo:k, valor:m[k], cor:GC_CORES[i % GC_CORES.length]})); }
+function gcMeses(lista, campo){
+  const hoje = new Date(), cats = ['Vencidos'], ch = [null]; for(let i=0;i<12;i++){ const d = new Date(hoje.getFullYear(), hoje.getMonth()+i, 1); ch.push(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')); cats.push(String(d.getMonth()+1).padStart(2,'0')+'/'+String(d.getFullYear()).slice(2)); }
+  const v = cats.map(()=>0);
+  lista.forEach(x=>{ const dt = x[campo]; if(!dt) return; if(gcDias(dt) < 0){ v[0]++; return; } const i = ch.indexOf(dt.slice(0,7)); if(i > 0) v[i]++; });
+  return {cats:cats, v:v};
+}
+function gcRenderRelatorio(){
+  const R = gcFiltrosRel(), cs = R.cs, es = R.es, n = x=>x.toLocaleString('pt-BR');
+  const venc = cs.filter(c=>gcDias(c.vigencia) < 0).length, a30 = cs.filter(c=>{ const d = gcDias(c.vigencia); return d >= 0 && d <= 30; }).length;
+  const evenc = es.filter(e=>gcDias(e.vencimento) < 0).length, ea30 = es.filter(e=>{ const d = gcDias(e.vencimento); return d >= 0 && d <= 30; }).length;
+  const k = (t,v,c)=>'<div class="gc-kpi '+(c||'')+'"><b>'+n(v)+'</b><span>'+t+'</span></div>';
+  const box = (t,c,dica)=>'<div class="graf-box"><h3>'+t+'</h3>'+(dica?'<div class="graf-dica">'+dica+'</div>':'')+c+'</div>';
+  const fc = v=>String(Math.round(v)), setCont = gcContar(cs, c=>c.setor), setCats = GC_SETORES.filter(s=>cs.some(c=>c.setor===s));
+  const mc = gcMeses(cs,'vigencia'), me = gcMeses(es,'vencimento');
+  const barras = (cats, series)=>grafBarras(cats, series, {fmt:fc, altura:230});
+  let h = '<h2 class="graf-h2">Indicadores</h2><div class="gc-kpis">' + k('Contratos cadastrados',cs.length) + k('Contratos vencidos',venc,'er') + k('Vencem em 30 dias',a30,'al') + k('Assinaturas pendentes',cs.filter(c=>c.assinaturas==='Pendente').length,'al') + k('Status pendente',cs.filter(c=>c.status==='Pendente').length) +
+    k('EPIs cadastrados',es.length) + k('EPIs vencidos',evenc,'er') + k('EPIs vencem em 30 dias',ea30,'al') + k('EPIs sem termo assinado',es.filter(e=>!e.termo).length,'al') + '</div>';
+  h += '<h2 class="graf-h2">Contratos</h2><div class="graf-grid">' +
+    box('Por tipo de contrato', grafPizza(gcContar(cs,c=>c.tipo),{fmt:fc})) + box('Por status', grafPizza(gcContar(cs,c=>c.status,GC_STATUS),{fmt:fc})) +
+    box('Assinaturas', grafPizza(gcContar(cs,c=>c.assinaturas,GC_ASS),{fmt:fc})) + box('Período de renovação', grafPizza(gcContar(cs,c=>c.renovacao,GC_REN),{fmt:fc})) +
+    box('Por setor responsável', barras(setCats.map(s=>GC_ABREV[s]||s), [{nome:'Contratos', valores:setCats.map(s=>cs.filter(c=>c.setor===s).length), cor:GC_CORES[0]}])) +
+    box('Vencimentos de vigência', barras(mc.cats, [{nome:'Contratos', valores:mc.v, cor:GC_CORES[1]}]), 'Vencidos e próximos 12 meses') + '</div>';
+  h += '<h2 class="graf-h2">EPI</h2><div class="graf-grid">' +
+    box('Situação do vencimento', grafPizza(gcContar(es,e=>gcSitChave(e.vencimento),['Vencido','Vence em 30 dias','No prazo']).map(x=>Object.assign(x,{cor:{'Vencido':'#B23A3A','Vence em 30 dias':'#C9A227','No prazo':'#2E7D5B'}[x.rotulo]||'#5B6373'})),{fmt:fc})) +
+    box('Termo de entrega assinado', grafPizza([{rotulo:'Com termo',valor:es.filter(e=>e.termo).length,cor:'#2E7D5B'},{rotulo:'Sem termo',valor:es.filter(e=>!e.termo).length,cor:'#B23A3A'}],{fmt:fc})) +
+    box('Pessoas por setor', barras(GC_SETORES.filter(s=>es.some(e=>e.setor===s)).map(s=>GC_ABREV[s]||s), [{nome:'Pessoas', valores:GC_SETORES.filter(s=>es.some(e=>e.setor===s)).map(s=>es.filter(e=>e.setor===s).length), cor:GC_CORES[3]}])) +
+    box('Vencimentos de EPI', barras(me.cats, [{nome:'EPIs', valores:me.v, cor:GC_CORES[5]}]), 'Vencidos e próximos 12 meses') + '</div>';
+  const linhaSetor = GC_SETORES.map(s=>{ const c = cs.filter(x=>x.setor===s), e = es.filter(x=>x.setor===s); return [s, c.length, c.filter(x=>gcDias(x.vigencia)>=0).length, c.filter(x=>gcDias(x.vigencia)<0).length, c.filter(x=>x.assinaturas==='Pendente').length, es.filter(x=>c.some(y=>y.id===x.contratoId)).length, e.length]; }).filter(l=>l[1] || l[6]);
+  h += '<h2 class="graf-h2">Resumo por setor</h2><div class="gc-tw"><table><thead><tr><th>Setor</th><th>Contratos</th><th>Vigentes</th><th>Vencidos</th><th>Assinatura pendente</th><th>EPIs nos contratos do setor</th><th>Pessoas do setor com EPI</th></tr></thead><tbody>' +
+    (linhaSetor.length ? linhaSetor.map(l=>'<tr><td>'+gcE(l[0])+'</td>'+l.slice(1).map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('') : '<tr><td colspan="7" class="subtle">Sem dados.</td></tr>') + '</tbody></table></div>';
+  const at = cs.filter(c=>gcDias(c.vigencia) != null && gcDias(c.vigencia) <= 60).sort((a,b)=>a.vigencia.localeCompare(b.vigencia));
+  h += '<h2 class="graf-h2">Contratos vencidos ou a vencer em 60 dias</h2><div class="gc-tw"><table><thead><tr><th>Nº</th><th>Contratado / objeto</th><th>Tipo</th><th>Setor</th><th>Vigência</th><th>Situação</th><th>Renovação</th></tr></thead><tbody>' +
+    (at.length ? at.map(c=>'<tr><td><strong>'+gcE(c.numero)+'</strong></td><td>'+gcE(c.objeto||'—')+'</td><td>'+gcE(c.tipo)+'</td><td>'+gcE(c.setor)+'</td><td>'+fmtDataBR(c.vigencia)+'</td><td>'+gcBadge(gcSit(c.vigencia))+'</td><td>'+gcE(c.renovacao)+'</td></tr>').join('') : '<tr><td colspan="7" class="subtle">Nenhum contrato nessa situação.</td></tr>') + '</tbody></table></div>';
+  const ae = es.filter(e=>gcDias(e.vencimento) != null && gcDias(e.vencimento) <= 60).sort((a,b)=>a.vencimento.localeCompare(b.vencimento));
+  h += '<h2 class="graf-h2">EPIs vencidos ou a vencer em 60 dias</h2><div class="gc-tw"><table><thead><tr><th>Contrato</th><th>Pessoa</th><th>Função</th><th>Setor</th><th>Validade</th><th>Vencimento</th><th>Situação</th></tr></thead><tbody>' +
+    (ae.length ? ae.map(e=>'<tr><td>'+gcE(e.contratoNumero)+'</td><td>'+gcE(e.nome)+'</td><td>'+gcE(e.funcao)+'</td><td>'+gcE(e.setor)+'</td><td>'+fmtDataBR(e.validade)+'</td><td>'+fmtDataBR(e.vencimento)+'</td><td>'+gcBadge(gcSit(e.vencimento))+'</td></tr>').join('') : '<tr><td colspan="7" class="subtle">Nenhum EPI nessa situação.</td></tr>') + '</tbody></table></div>';
+  $g('gcr-corpo').innerHTML = h; GC.linhaSetor = linhaSetor;
+}
+function gcExportar(qual){
+  const R = gcFiltrosRel(), d = fmtDataBR;
+  if(qual==='c') gcCsv('contratos', ['Nº contrato','Contratado / objeto','Data do contrato','Vigência','Situação da vigência','Período de renovação','Status','Assinaturas','Tipo de contrato','Setor responsável','Documento'], R.cs.map(c=>[c.numero,c.objeto,d(c.data),d(c.vigencia),gcSitChave(c.vigencia),c.renovacao,c.status,c.assinaturas,c.tipo,c.setor,c.arquivo?c.arquivo.nome:'']));
+  else if(qual==='e') gcCsv('epi', ['Nº contrato','Tipo de contrato','Setor responsável pelo contrato','Pessoa','CPF','Função','Setor da pessoa','Itens de EPI','Data de entrega','Validade do EPI','Vencimento do EPI','Situação','Termo assinado'], R.es.map(e=>{ const c = GC.contratos.find(x=>x.id===e.contratoId) || {}; return [e.contratoNumero,c.tipo,c.setor,e.nome,e.cpf,e.funcao,e.setor,String(e.itens).replace(/\n/g,' | '),d(e.entrega),d(e.validade),d(e.vencimento),gcSitChave(e.vencimento),e.termo?e.termo.nome:'Sem termo']; }));
+  else gcCsv('resumo_por_setor', ['Setor','Contratos','Vigentes','Vencidos','Assinatura pendente','EPIs nos contratos do setor','Pessoas do setor com EPI'], GC.linhaSetor || []);
+}
+/* ---------------- ligações ---------------- */
+async function gcAba(tab){
+  await gcCarregar(); gcInitSelects();
+  if(tab==='gc-contratos') gcRenderContratos();
+  if(tab==='gc-epi'){ gcPopularContratosEpi(); gcRenderEpi(); }
+  if(tab==='gc-relatorio') gcRenderRelatorio();
+}
+(function(){
+  document.querySelectorAll('.tab-btn[data-tab^="gc-"]').forEach(function(b){ b.addEventListener('click', function(){ setTimeout(function(){ gcAba(b.dataset.tab); }, 40); }); });
+  $g('gcc-salvar').addEventListener('click', gcSalvarContrato); $g('gcc-cancelar').addEventListener('click', gcLimparContrato);
+  $g('gce-salvar').addEventListener('click', gcSalvarEpi); $g('gce-cancelar').addEventListener('click', gcLimparEpi);
+  $g('gcc-arq').addEventListener('change', function(){ gcLerArq(this, a=>{ GC.arqC = a; }); });
+  $g('gce-arq').addEventListener('change', function(){ gcLerArq(this, a=>{ GC.arqE = a; }); });
+  $g('gce-contrato').addEventListener('change', gcInfoContrato);
+  $g('gce-cpf').addEventListener('input', function(){ this.value = gcCpfMask(this.value); });
+  ['gcc-busca'].forEach(id=>$g(id).addEventListener('input', gcRenderContratos)); ['gcc-fstatus','gcc-ftipo','gcc-fsetor','gcc-fvig'].forEach(id=>$g(id).addEventListener('change', gcRenderContratos));
+  $g('gce-busca').addEventListener('input', gcRenderEpi); ['gce-fsit','gce-fset'].forEach(id=>$g(id).addEventListener('change', gcRenderEpi));
+  ['gcr-de','gcr-ate','gcr-setor','gcr-tipo','gcr-status'].forEach(id=>$g(id).addEventListener('change', gcRenderRelatorio));
+  $g('gcr-limpar').addEventListener('click', function(){ ['gcr-de','gcr-ate','gcr-setor','gcr-tipo','gcr-status'].forEach(id=>{ $g(id).value = ''; }); gcRenderRelatorio(); });
+  $g('gcr-x-c').addEventListener('click', ()=>gcExportar('c')); $g('gcr-x-e').addEventListener('click', ()=>gcExportar('e')); $g('gcr-x-r').addEventListener('click', ()=>gcExportar('r'));
+  document.addEventListener('click', function(e){
+    const t = e.target.closest && e.target.closest('[data-arq],[data-ed],[data-ex],[data-eed],[data-eex]'); if(!t) return;
+    if(t.dataset.arq){ e.preventDefault(); gcAbrirArq(t.dataset.arq, t.dataset.nome); }
+    else if(t.dataset.ed) gcEditarContrato(t.dataset.ed); else if(t.dataset.ex) gcExcluirContrato(t.dataset.ex);
+    else if(t.dataset.eed) gcEditarEpi(t.dataset.eed); else if(t.dataset.eex) gcExcluirEpi(t.dataset.eex);
+  });
+})();
 </script>
 </body>
 </html>
