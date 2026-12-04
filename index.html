@@ -424,6 +424,18 @@
 .graf-rank{display:grid;gap:.3rem;} .graf-rk{display:grid;grid-template-columns:minmax(120px,38%) 1fr auto;gap:.5rem;align-items:center;font-size:.8rem;}
 .graf-rk .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;} .graf-rk .b{background:#EEF3FC;border-radius:4px;height:14px;display:block;overflow:hidden;} .graf-rk .b i{display:block;height:100%;border-radius:4px;}
 .graf-rk .v{font-weight:bold;color:var(--navy);}
+.card.quadro>h2{cursor:pointer;user-select:none;display:flex;justify-content:space-between;align-items:center;gap:.6rem;margin-bottom:0;}
+.card.quadro>h2::after{content:'▾';font-size:1rem;color:var(--gray);transition:transform .15s;flex:0 0 auto;}
+.card.quadro.min>h2::after{transform:rotate(-90deg);}
+.card.quadro.min>*:not(h2){display:none!important;}
+.card.quadro:not(.min)>h2{margin-bottom:.7rem;}
+.card.quadro>h2:hover{color:var(--gold);}
+.assunto{font-family:Georgia,serif;font-size:1.05rem;color:var(--navy);margin:1.3rem 0 .45rem;padding-bottom:.2rem;border-bottom:2px solid var(--gold);}
+.quadro-ctrl{display:flex;gap:.5rem;justify-content:flex-end;margin:0 0 .4rem;}
+.rec-det{margin-top:.4rem;} .rec-det>summary{cursor:pointer;font-weight:bold;font-size:.85rem;color:var(--navy);}
+.comp-tab{width:100%;font-size:.8rem;} .comp-tab td,.comp-tab th{white-space:nowrap;} .comp-tab td.n,.comp-tab th.n{text-align:right;}
+.comp-tab tr.tot td{font-weight:bold;background:var(--ice-light);} .comp-tab td.pos{color:var(--green);} .comp-tab td.neg{color:var(--red);}
+.comp-wrap{overflow-x:auto;margin-bottom:1rem;}
 </style>
 <style id="layout-2niveis">
 /* ===== LAYOUT DE DOIS NÍVEIS: grupos no topo + submenus na lateral ===== */
@@ -1561,46 +1573,25 @@ teresa cristina - teresa.cristina@sirio.org.br"></textarea>
 
     <!-- ============ TAB: RELATORIO ============ -->
     <div class="panel" id="panel-relatorio">
-      <div class="card" id="rec-card" style="display:none;"></div>
-      <div class="card" id="prest-card">
+      <div class="quadro-ctrl"><button class="btn secondary sm" type="button" onclick="quadrosTodos('panel-relatorio',false)">Expandir todos</button><button class="btn secondary sm" type="button" onclick="quadrosTodos('panel-relatorio',true)">Minimizar todos</button></div>
+      <div class="assunto">Eventos recorrentes</div>
+      <div class="card quadro min" id="rec-card" style="display:none;"></div>
+      <div class="assunto">Prestação de contas</div>
+      <div class="card quadro min" id="prest-card">
         <h2>🧾 Prestação de contas — eventos concluídos</h2>
         <p class="subtle">Continuação do orçamento aprovado: o que foi orçado, o que foi realizado, o que foi devolvido ou acrescentado na execução (mão de obra, insumos e produtos) e o acerto final com o solicitante.</p>
-        <div class="row3" style="align-items:end;"><div><label>Buscar evento concluído</label><input type="text" id="prest-busca" placeholder="Nome, solicitante ou departamento..."></div><div></div><div></div></div>
+        <div class="row3" style="align-items:end;"><div><label>Buscar evento concluído</label><input type="text" id="prest-busca" placeholder="Nome, solicitante ou departamento..."></div><div><label>Período — data do evento, de</label><input type="date" id="prest-ini"></div><div><label>até</label><input type="date" id="prest-fim"></div></div>
         <div id="prest-lista" style="margin-top:.6rem;"></div>
         <div style="text-align:center;margin-top:.6rem;display:none;" id="prest-mais"><button class="btn secondary sm" id="prest-mais-btn">Mostrar mais</button></div>
       </div>
-      <p class="subtle">Comparativo previsto x realizado dos dois grandes custos do evento: mão de obra cooperada e produtos. Use esta conta para cobrar do contratante o excedente, quando o realizado superar o solicitado na aba Nova Solicitação.</p>
-      <div class="card">
-        <h2>Quadro sintético — previsto x realizado</h2>
-        <div class="jul-folha-ctrl" style="margin-bottom:.8rem;">
-          <div style="display:flex;gap:.8rem;flex-wrap:wrap;align-items:flex-end;">
-            <div style="min-width:200px;"><label style="margin-top:0;">Setor do evento</label>
-              <select id="rel-filtro-setor" style="max-width:260px;margin-bottom:0;"></select></div>
-            <div><label style="margin-top:0;">Data do evento — de</label>
-              <input type="date" id="rel-data-ini" style="width:auto;margin-bottom:0;"></div>
-            <div><label style="margin-top:0;">até</label>
-              <input type="date" id="rel-data-fim" style="width:auto;margin-bottom:0;"></div>
-            <div><button class="btn secondary sm" id="rel-data-limpar" type="button" style="margin:0;">Limpar período</button></div>
-          </div>
-          <div class="hint" id="rel-data-hint" style="text-transform:none;font-weight:normal;margin:.5rem 0 0;"></div>
-        </div>
-        <table>
-          <thead><tr>
-            <th>Evento</th><th>Data</th><th>Setor</th><th>Status</th><th>Centro de custo (rateio)</th>
-            <th style="text-align:right">MO prevista</th><th style="text-align:right">MO realizada</th><th style="text-align:right">Δ MO</th>
-            <th style="text-align:right">Produtos previsto</th><th style="text-align:right">Produtos realizado</th><th style="text-align:right">Δ Produtos</th>
-            <th style="text-align:right">Total previsto</th><th style="text-align:right">Total realizado</th><th style="text-align:right">Excedente a cobrar</th>
-          </tr></thead>
-          <tbody id="rel-body"></tbody>
-          <tfoot id="rel-tfoot"></tfoot>
-        </table>
-        <div class="empty" id="rel-empty" style="display:none;">Nenhuma solicitação registrada ainda.</div>
-        <button class="btn secondary" id="btn-exportar-excedente" style="margin-top:1rem;">Exportar quadro completo (Excel/CSV)</button>
-      </div>
-
-      <div class="card" id="card-relatorio-operacional">
+      <div class="card quadro min" id="card-relatorio-operacional">
         <h2>Relatório operacional — prestação de contas do evento</h2>
         <p class="subtle">Item por item: o que foi <strong>aprovado no orçamento</strong> e o que foi <strong>realizado</strong> na execução, com a diferença de quantidade e de valor. É o documento de prestação de contas depois do evento — o sintético acima mostra o total, este mostra onde a diferença nasceu.</p>
+        <div class="jul-folha-ctrl" style="margin-bottom:.6rem;">
+          <div class="row3"><div><label>Período — de</label><input type="date" id="relop-ini"></div><div><label>até</label><input type="date" id="relop-fim"></div><div><label>Nome do evento</label><input type="text" id="relop-nome" placeholder="Buscar pelo nome..."></div></div>
+          <div class="row3"><div><label>Setor</label><select id="relop-fsetor"></select></div><div><label>Status</label><select id="relop-fstatus"></select></div><div><label>Solicitante / departamento</label><input type="text" id="relop-fsol" placeholder="Buscar..."></div></div>
+          <div style="display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;"><button class="btn secondary sm" type="button" id="relop-flimpar" style="margin:0;">Limpar filtros</button><span class="hint" id="relop-fcont" style="text-transform:none;font-weight:normal;"></span></div>
+        </div>
         <div class="jul-folha-ctrl" style="margin-bottom:.9rem;">
           <div class="row2">
             <div><label>Evento</label><select id="relop-evento"></select></div>
@@ -1619,6 +1610,39 @@ teresa cristina - teresa.cristina@sirio.org.br"></textarea>
           <button class="btn secondary" id="btn-relop-print">Imprimir / salvar em PDF</button>
           <button class="btn secondary" id="btn-relop-export-todos">Exportar todos os eventos</button>
         </div>
+      </div>
+      <div class="assunto">Previsto x realizado</div>
+      <p class="subtle">Comparativo previsto x realizado dos dois grandes custos do evento: mão de obra cooperada e produtos. Use esta conta para cobrar do contratante o excedente, quando o realizado superar o solicitado na aba Nova Solicitação.</p>
+      <div class="card quadro min">
+        <h2>Quadro sintético — previsto x realizado</h2>
+        <div class="jul-folha-ctrl" style="margin-bottom:.8rem;">
+          <div style="display:flex;gap:.8rem;flex-wrap:wrap;align-items:flex-end;">
+            <div style="min-width:200px;"><label style="margin-top:0;">Setor do evento</label>
+              <select id="rel-filtro-setor" style="max-width:260px;margin-bottom:0;"></select></div>
+            <div><label style="margin-top:0;">Data do evento — de</label>
+              <input type="date" id="rel-data-ini" style="width:auto;margin-bottom:0;"></div>
+            <div><label style="margin-top:0;">até</label>
+              <input type="date" id="rel-data-fim" style="width:auto;margin-bottom:0;"></div>
+            <div style="min-width:220px;"><label style="margin-top:0;">Nome do evento</label>
+              <input type="text" id="rel-nome" placeholder="Buscar pelo nome..." style="margin-bottom:0;"></div>
+            <div><button class="btn secondary sm" id="rel-data-limpar" type="button" style="margin:0;">Limpar período</button></div>
+          </div>
+          <div class="hint" id="rel-data-hint" style="text-transform:none;font-weight:normal;margin:.5rem 0 0;"></div>
+        </div>
+        <details id="rel-resultado" style="margin-top:.4rem;"><summary class="btn secondary" style="display:inline-block;cursor:pointer;margin:0 0 .8rem;">Mostrar / ocultar resultado do quadro</summary>
+        <table>
+          <thead><tr>
+            <th>Evento</th><th>Data</th><th>Setor</th><th>Status</th><th>Centro de custo (rateio)</th>
+            <th style="text-align:right">MO prevista</th><th style="text-align:right">MO realizada</th><th style="text-align:right">Δ MO</th>
+            <th style="text-align:right">Produtos previsto</th><th style="text-align:right">Produtos realizado</th><th style="text-align:right">Δ Produtos</th>
+            <th style="text-align:right">Total previsto</th><th style="text-align:right">Total realizado</th><th style="text-align:right">Excedente a cobrar</th>
+          </tr></thead>
+          <tbody id="rel-body"></tbody>
+          <tfoot id="rel-tfoot"></tfoot>
+        </table>
+        <div class="empty" id="rel-empty" style="display:none;">Nenhuma solicitação registrada ainda.</div>
+        <button class="btn secondary" id="btn-exportar-excedente" style="margin-top:1rem;">Exportar quadro completo (Excel/CSV)</button>
+      </details>
       </div>
     </div>
 
@@ -1932,12 +1956,30 @@ teresa cristina - teresa.cristina@sirio.org.br"></textarea>
 
     <!-- ============ TAB: INDICADORES ============ -->
     <div class="panel" id="panel-graficos">
-      <div class="card">
+      <div class="quadro-ctrl"><button class="btn secondary sm" type="button" onclick="quadrosTodos('panel-graficos',false)">Expandir todos</button><button class="btn secondary sm" type="button" onclick="quadrosTodos('panel-graficos',true)">Minimizar todos</button></div>
+      <div class="assunto">Comparativo</div>
+      <div class="card quadro min" id="card-comp">
+        <h2>📊 Comparativo mensal por setor — Receita, CMV, Mão de obra e Eventos</h2>
+        <p class="subtle">Todos os meses lado a lado, por setor de A&amp;B (Amani, All Sports, Academia, Sala Damasco, Sauna, Carteado, Refeitório, Eventos…). Os filtros já vêm marcados com tudo; restrinja o que precisar. Quando o mês não traz a divisão por setor, a diferença aparece em "Sem separação por setor".</p>
+        <div class="row3">
+          <div><label>Indicador</label><select id="comp-ind"><option value="todos">Todos (resumo + 4 quadros)</option><option value="receita">Receita</option><option value="cmv">CMV</option><option value="mo">Mão de obra</option><option value="eventos">Eventos</option></select></div>
+          <div><label>Setor</label><select id="comp-setor"><option value="">Todos os setores</option></select></div>
+          <div><label>Exibir</label><select id="comp-vis"><option value="val">Valores (R$)</option><option value="var">Variação % sobre o mês anterior</option></select></div>
+        </div>
+        <div class="row3" style="align-items:end;">
+          <div><label>Mês inicial</label><select id="comp-de"></select></div>
+          <div><label>Mês final</label><select id="comp-ate"></select></div>
+          <div><button class="btn secondary sm" type="button" id="comp-csv" style="margin:0;">Exportar (CSV)</button></div>
+        </div>
+        <div id="comp-resultado" style="margin-top:.8rem;"></div>
+      </div>
+      <div class="assunto">Indicadores do mês</div>
+      <div class="card quadro min" id="card-graf-mes">
         <h2>Gráficos — indicadores do mês</h2>
         <p class="subtle">Receita, mão de obra, CMV, eventos e fechamento mensal em gráficos de pizza e de barras. Passe o mouse sobre uma barra ou fatia para ver o valor exato.</p>
         <div class="row3" style="align-items:end;"><div><label>Mês</label><select id="graf-mes"></select></div><div><button class="btn gold sm" id="graf-pdf" style="margin:0;">Imprimir / PDF (paisagem)</button></div><div></div></div>
+        <div id="graf-conteudo" style="margin-top:1rem;"></div>
       </div>
-      <div id="graf-conteudo"></div>
     </div>
 
     <div class="panel" id="panel-cmv">
@@ -7333,7 +7375,7 @@ function renderRecorrentes(){
     const ativas = oc.filter(x=>x.status!=='Cancelado').length, canc = oc.filter(x=>x.status==='Cancelado').length;
     const prox = oc.filter(x=>x.data>=hoje).slice(0,8);
     const origemOk = REC_STATUS_ORIGEM_OK.indexOf(m.status) >= 0;
-    let h = '<div class="notif-card"><h4>🔁 ' + esc(m.nome) + '</h4>' +
+    let h = '<div class="notif-card"><h4>🔁 ' + esc(m.nome) + '</h4><details class="rec-det"><summary>Ver datas e detalhes</summary>' +
       '<div class="subtle" style="font-size:.82rem;">Toda ' + dow + ' · origem em ' + fmtDataBR(m.data) + ' · ' + statusBadge(m.status) +
       (r.fim ? ' · <strong>encerrada a partir de ' + fmtDataBR(r.fim) + '</strong>' : '') + '</div>';
     const aprovadasFilhas = oc.filter(x=>REC_STATUS_ORIGEM_OK.indexOf(x.status)>=0).length;
@@ -7360,7 +7402,7 @@ function renderRecorrentes(){
         : '<div class="row3" style="margin-top:.5rem;align-items:end;"><div><label>Encerrar série a partir de</label><input type="date" id="rec-fim-' + m.id + '"></div>' +
           '<div><button class="btn sm secondary" onclick="recEncerrar(\'' + m.id + '\')">Encerrar série</button></div><div></div></div>';
     }
-    return h + '</div>';
+    return h + '</details></div>';
   }).join('');
   let adminHtml = '';
   if(adm){
@@ -10665,11 +10707,13 @@ const PREST_UI = { busca:'', mostrar:10 };
 function renderPrestacoes(){
   const box = document.getElementById('prest-lista'); if(!box) return;
   const q = normNome(PREST_UI.busca||'');
+  const _pi = (document.getElementById('prest-ini')||{}).value||'', _pf = (document.getElementById('prest-fim')||{}).value||'';
   const todos = SOLICITACOES.filter(s=>s.status==='Concluído' && podeVerEvento(s))
+    .filter(s=>{ const d = String(s.data||'').slice(0,10); return (!_pi && !_pf) || (d && (!_pi || d>=_pi) && (!_pf || d<=_pf)); })
     .filter(s=>!q || q.split(' ').every(w=>normNome([s.nome,s.solicitanteNome,s.solicitante,s.departamento,s.local].join(' ')).indexOf(w)>=0))
     .sort((a,b)=>(b.data||'').localeCompare(a.data||''));
   const maisBox = document.getElementById('prest-mais');
-  if(!todos.length){ box.innerHTML = '<div class="empty" style="display:block;">' + (PREST_UI.busca ? 'Nenhum evento concluído encontrado para esta busca.' : 'Nenhum evento concluído ainda. Quando um evento for concluído na aba Executar, a prestação de contas aparece aqui.') + '</div>'; if(maisBox) maisBox.style.display='none'; return; }
+  if(!todos.length){ box.innerHTML = '<div class="empty" style="display:block;">' + ((PREST_UI.busca||_pi||_pf) ? 'Nenhum evento concluído encontrado para esta busca.' : 'Nenhum evento concluído ainda. Quando um evento for concluído na aba Executar, a prestação de contas aparece aqui.') + '</div>'; if(maisBox) maisBox.style.display='none'; return; }
   const mostrar = todos.slice(0, PREST_UI.mostrar);
   box.innerHTML = '<table><thead><tr><th>Evento</th><th>Data</th><th>Solicitante</th><th class="n" style="text-align:right">Orçado</th><th style="text-align:right">Realizado</th><th style="text-align:right">Diferença</th><th></th></tr></thead><tbody>' +
     mostrar.map(s=>{
@@ -11234,11 +11278,13 @@ function relPeriodo(){
   return { ini:ini, fim:fim, ativo:!!(ini || fim), invertido:invertido };
 }
 function relEventosFiltrados(){
+  const nq = normNome((document.getElementById('rel-nome')||{}).value||'');
   const sel = document.getElementById('rel-filtro-setor');
   const v = sel ? sel.value : '';
   const per = relPeriodo();
   return SOLICITACOES.filter(function(s){
     if(!podeVerEvento(s)) return false;
+    if(nq && !nq.split(' ').every(w=>normNome(s.nome||'').indexOf(w)>=0)) return false;
     if(v){
       const se = setorDoEvento(s);
       if(v === '__sem' ? !!se : se !== v) return false;
@@ -11278,7 +11324,7 @@ function relPeriodoHint(){
       : per.ini ? 'a partir de ' + fmtDataBR(per.ini) : 'até ' + fmtDataBR(per.fim)) + '.' +
     (per.invertido ? ' As datas estavam invertidas e foram ajustadas.' : '') +
     (semData ? ' ' + semData + ' evento(s) sem data não aparecem enquanto houver período.' : '') +
-    ' O período também vale para o relatório operacional e para as exportações.';
+    ' O período vale para este quadro e para a exportação dele.';
 }
 
 /* ============ RELATÓRIO OPERACIONAL — PRESTAÇÃO DE CONTAS ============
@@ -11394,7 +11440,9 @@ function relopSituacao(l){
 function relopOpcoes(){
   const sel = document.getElementById('relop-evento');
   if(!sel) return;
-  const evs = relEventosFiltrados().slice().reverse();
+  if(typeof relopFiltrosPopular==='function') relopFiltrosPopular();
+  const evs = (typeof relopFiltrar==='function' ? relopFiltrar() : relEventosFiltrados()).slice().reverse();
+  const fc = document.getElementById('relop-fcont'); if(fc) fc.textContent = evs.length + ' evento(s) encontrado(s) com estes filtros.';
   const guardado = sel.value;
   sel.innerHTML = '<option value="">— escolha o evento —</option>' +
     evs.map(function(s){
@@ -16374,6 +16422,156 @@ ligar();
 window.AUTH = {submitLogin:submitLogin, restaurarSessao:restaurarSessao, encerrar:encerrar};
 if(document.readyState==='complete') restaurarSessao(); else window.addEventListener('load', restaurarSessao);
 })();
+</script>
+
+<script>
+/* ===== ANÁLISE: quadros recolhíveis, filtros novos e comparativo mensal por setor ===== */
+function quadrosTodos(painel, minimizar){
+  document.querySelectorAll('#'+painel+' .card.quadro').forEach(function(c){ c.classList.toggle('min', !!minimizar); });
+  if(!minimizar && painel==='panel-graficos') try{ compInit(); }catch(e){}
+}
+document.addEventListener('click', function(e){
+  const h = e.target.closest && e.target.closest('.card.quadro>h2');
+  if(h){ const c = h.parentElement; c.classList.toggle('min');
+    if(c.id==='card-comp' && !c.classList.contains('min')) try{ compInit(); }catch(x){}
+    if(c.id==='card-graf-mes' && !c.classList.contains('min')) try{ renderGraficos(); }catch(x){}
+    return; }
+  const tb = e.target.closest && e.target.closest('.tab-btn');
+  if(tb && (tb.dataset.tab==='relatorio' || tb.dataset.tab==='graficos'))   // a aba sempre abre com os quadros minimizados
+    setTimeout(function(){ quadrosTodos('panel-'+tb.dataset.tab, true); }, 0);
+});
+/* --- Relatório operacional: filtros próprios --- */
+function relopFiltrosPopular(){
+  const a = document.getElementById('relop-fsetor'), b = document.getElementById('relop-fstatus'); if(!a || !b) return;
+  if(!a.dataset.ok){
+    a.innerHTML = '<option value="">Todos os setores</option>' + SETORES_EVENTO.map(x=>'<option value="'+x+'">'+x+'</option>').join('') + '<option value="__sem">Sem setor definido</option>';
+    a.dataset.ok = '1';
+  }
+  const g = b.value, sts = [...new Set(SOLICITACOES.map(x=>x.status).filter(Boolean))].sort();
+  b.innerHTML = '<option value="">Todos os status</option>' + sts.map(x=>'<option value="'+x+'">'+x+'</option>').join('');
+  b.value = sts.indexOf(g) >= 0 ? g : '';
+}
+function relopFiltrar(){
+  const g = id => { const e = document.getElementById(id); return e ? e.value : ''; };
+  let ini = g('relop-ini'), fim = g('relop-fim');
+  if(ini && fim && ini > fim){ const t = ini; ini = fim; fim = t; }
+  const nm = normNome(g('relop-nome')), st = g('relop-fsetor'), sts = g('relop-fstatus'), so = normNome(g('relop-fsol'));
+  return SOLICITACOES.filter(function(s){
+    if(!podeVerEvento(s)) return false;
+    const d = String(s.data||'').slice(0,10);
+    if((ini || fim) && !d) return false;
+    if(ini && d < ini) return false; if(fim && d > fim) return false;
+    if(nm && !nm.split(' ').every(w=>normNome(s.nome||'').indexOf(w) >= 0)) return false;
+    if(st){ const se = setorDoEvento(s); if(st==='__sem' ? !!se : se !== st) return false; }
+    if(sts && s.status !== sts) return false;
+    if(so && !so.split(' ').every(w=>normNome([s.solicitanteNome,s.solicitante,s.departamento].join(' ')).indexOf(w) >= 0)) return false;
+    return true;
+  });
+}
+(function(){
+  const ref = function(){ relopOpcoes(); relopRender(); };
+  ['relop-ini','relop-fim','relop-fsetor','relop-fstatus'].forEach(function(id){ const e = document.getElementById(id); if(e) e.addEventListener('change', ref); });
+  ['relop-nome','relop-fsol'].forEach(function(id){ const e = document.getElementById(id); if(e) e.addEventListener('input', ref); });
+  const l = document.getElementById('relop-flimpar');
+  if(l) l.addEventListener('click', function(){ ['relop-ini','relop-fim','relop-nome','relop-fsol','relop-fsetor','relop-fstatus'].forEach(function(id){ const e = document.getElementById(id); if(e) e.value = ''; }); ref(); });
+  const n = document.getElementById('rel-nome');
+  if(n) n.addEventListener('input', function(){ renderRelatorio(); relopOpcoes(); relopRender(); });
+  ['prest-ini','prest-fim'].forEach(function(id){ const e = document.getElementById(id); if(e) e.addEventListener('change', function(){ PREST_UI.mostrar = 10; renderPrestacoes(); }); });
+})();
+/* --- Comparativo mensal por setor --- */
+const COMP_ORDEM = ['Amani','All Sports','Academia','Sala Damasco','Sauna','Carteado','Refeitório','Eventos','Cozinha Central'];
+function compCanon(n){
+  const s = String(n||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().trim();
+  if(/REFEIT/.test(s)) return 'Refeitório'; if(/EVENT/.test(s)) return 'Eventos'; if(/AMANI/.test(s)) return 'Amani';
+  if(/ACADEMIA/.test(s)) return 'Academia'; if(/DAMASCO/.test(s)) return 'Sala Damasco'; if(/ALL ?SPORT/.test(s)) return 'All Sports';
+  if(/SAUNA/.test(s)) return 'Sauna'; if(/CARTEADO/.test(s)) return 'Carteado'; if(/COZINHA CENTRAL/.test(s)) return 'Cozinha Central';
+  return String(n||'').trim() || 'Outros';
+}
+function compAdd(o,k,v){ k = compCanon(k); o[k] = (o[k]||0) + (+v||0); }
+const COMP_CACHE = {};
+function compData(ym){
+  const D = { receita:{}, cmv:{}, mo:{}, eventos:{}, tot:{} };
+  let R = null; try{ R = grafResumo(ym); }catch(e){}
+  if(R) D.tot = { receita:R.receita, cmv:R.cmv, mo:R.mo, eventos:R.evento };
+  try{ const rp = grafReceitaPdv(ym); if(rp) rp.forEach(x=>compAdd(D.receita, x.rotulo, x.valor)); }catch(e){}
+  try{
+    if(ym === '2026-07') JUL_ALMOX_RAW.forEach(r=>compAdd(D.cmv, r[1], r[2]));
+    else if(ym >= MES_PRIMEIRA){ const pc = mesDadosDe(ym).cmvPorCC || {};
+      Object.keys(pc).forEach(function(cc){ const c = CENTROS_CUSTO.find(x=>String(x.codigo)===String(cc)); compAdd(D.cmv, c ? c.descricao : cc, pc[cc]); }); }
+  }catch(e){}
+  try{
+    if(ym === '2026-07') JUL_MO_RAW.forEach(r=>compAdd(D.mo, r[2], r[4]));
+    else {
+      const dias = new Set();
+      MO_REGISTROS.forEach(function(r){ const d = String(r.data||''); if(!d.startsWith(ym) || moForaDoPerimetro(r.setor)) return;
+        dias.add(d.slice(8,10)); compAdd(D.mo, r.setor, buscarCustoTurno(r.setor, r.funcao, r.turno || '8H')); });
+      PLANEJAMENTO.forEach(function(p){ const d = String(p.data||''); if(!d.startsWith(ym) || moForaDoPerimetro(p.setor) || dias.has(d.slice(8,10))) return;
+        const q = parseInt(p.quantidade,10) || 0; let v = parseFloat(p.valor) || 0;
+        if(v <= 0 && q > 0) v = q * buscarCustoTurno(p.setor, p.funcao, p.turno || '8H'); compAdd(D.mo, p.setor, v); });
+    }
+  }catch(e){}
+  try{ SOLICITACOES.filter(s=>String(s.data||'').startsWith(ym) && s.status !== 'Cancelado' && eventoContaNoPrevisto(s)).forEach(s=>compAdd(D.eventos, 'Eventos', eventoTotalPrevisto(s))); }catch(e){}
+  return D;
+}
+function compInit(){
+  const meses = grafMeses(); const de = document.getElementById('comp-de'), ate = document.getElementById('comp-ate'); if(!de || !ate) return;
+  if(!de.dataset.ok){
+    const o = meses.map(m=>'<option value="'+m+'">'+mesRotulo(m)+'</option>').join(''); de.innerHTML = o; ate.innerHTML = o;
+    de.value = meses[0]; ate.value = meses[meses.length-1]; de.dataset.ok = '1';
+    ['comp-ind','comp-setor','comp-vis','comp-de','comp-ate'].forEach(id=>document.getElementById(id).addEventListener('change', compRender));
+    document.getElementById('comp-csv').addEventListener('click', compCsv);
+  }
+  compRender();
+}
+function compRender(){
+  const box = document.getElementById('comp-resultado'); if(!box) return;
+  let de = document.getElementById('comp-de').value, ate = document.getElementById('comp-ate').value; if(de > ate){ const t = de; de = ate; ate = t; }
+  const meses = grafMeses().filter(m=>m >= de && m <= ate), dados = {};
+  meses.forEach(function(m){ dados[m] = COMP_CACHE[m] || (COMP_CACHE[m] = compData(m)); });
+  const setSel = document.getElementById('comp-setor'), guardado = setSel.value;
+  const todos = new Set(); meses.forEach(m=>['receita','cmv','mo','eventos'].forEach(k=>Object.keys(dados[m][k]).forEach(x=>todos.add(x))));
+  COMP_ORDEM.forEach(x=>todos.add(x));
+  const setores = [...todos].sort(function(a,b){ const i = COMP_ORDEM.indexOf(a), j = COMP_ORDEM.indexOf(b); return (i<0?99:i)-(j<0?99:j) || a.localeCompare(b); });
+  setSel.innerHTML = '<option value="">Todos os setores</option>' + setores.map(x=>'<option value="'+x+'">'+x+'</option>').join('');
+  setSel.value = setores.indexOf(guardado) >= 0 ? guardado : '';
+  const filtro = setSel.value, ind = document.getElementById('comp-ind').value, vis = document.getElementById('comp-vis').value;
+  const NOMES = { receita:'Receita', cmv:'CMV', mo:'Mão de obra', eventos:'Eventos (a cobrar)' };
+  const val = (m,k,s)=> (dados[m][k][s]||0);
+  const semSep = (m,k)=>{ const soma = Object.keys(dados[m][k]).reduce((a,x)=>a+dados[m][k][x],0), of = dados[m].tot[k]; return (of != null && of > soma + 1) ? of - soma : 0; };
+  const totalM = (m,k)=>{ const soma = Object.keys(dados[m][k]).reduce((a,x)=>a+dados[m][k][x],0); return filtro ? val(m,k,filtro) : soma + semSep(m,k); };
+  const cab = '<thead><tr><th>Setor</th>' + meses.map(m=>'<th class="n">'+mesRotulo(m)+'</th>').join('') + '<th class="n">Total do período</th></tr></thead>';
+  const cel = (v,ant,fmt)=>{ if(vis==='val') return '<td class="n">'+(v ? fmtBRL(v) : '—')+'</td>';
+    if(ant==null) return '<td class="n">—</td>'; if(!ant) return '<td class="n">'+(v?'novo':'—')+'</td>';
+    const p = (v-ant)/ant*100; return '<td class="n '+(p>=0?'pos':'neg')+'">'+(p>=0?'+':'')+p.toFixed(1)+'%</td>'; };
+  function tabela(k){
+    const lista = (filtro ? [filtro] : setores).filter(x=>meses.some(m=>val(m,k,x) > 0) || filtro);
+    let h = '<h3 class="graf-h2">'+NOMES[k]+'</h3><div class="comp-wrap"><table class="comp-tab" data-t="'+NOMES[k]+'">'+cab+'<tbody>';
+    const linha = (rot, f, tot, cls)=>{ let r = '<tr'+(cls?' class="'+cls+'"':'')+'><td>'+rot+'</td>';
+      meses.forEach((m,i)=>{ r += cel(f(m), i ? f(meses[i-1]) : null); });
+      return r + '<td class="n">'+(vis==='val' ? (tot ? fmtBRL(tot) : '—') : '')+'</td></tr>'; };
+    lista.forEach(x=>{ h += linha(x, m=>val(m,k,x), meses.reduce((a,m)=>a+val(m,k,x),0)); });
+    if(!filtro && meses.some(m=>semSep(m,k) > 0)) h += linha('Sem separação por setor', m=>semSep(m,k), meses.reduce((a,m)=>a+semSep(m,k),0));
+    h += linha('Total', m=>totalM(m,k), meses.reduce((a,m)=>a+totalM(m,k),0), 'tot');
+    return h + '</tbody></table></div>';
+  }
+  function resumo(){
+    const L = [['Receita',m=>totalM(m,'receita')],['Eventos (a cobrar)',m=>totalM(m,'eventos')],['CMV',m=>totalM(m,'cmv')],['Mão de obra',m=>totalM(m,'mo')]];
+    let h = '<h3 class="graf-h2">Resumo'+(filtro?' — '+filtro:' — todos os setores')+'</h3><div class="comp-wrap"><table class="comp-tab" data-t="Resumo">'+cab+'<tbody>';
+    L.forEach(function(l){ h += '<tr><td>'+l[0]+'</td>' + meses.map((m,i)=>cel(l[1](m), i ? l[1](meses[i-1]) : null)).join('') + '<td class="n">'+(vis==='val' ? fmtBRL(meses.reduce((a,m)=>a+l[1](m),0)) : '')+'</td></tr>'; });
+    const pc = (a,b)=>b > 0 ? (a/b*100).toFixed(1)+'%' : '—';
+    h += '<tr class="tot"><td>CMV % da receita</td>' + meses.map(m=>'<td class="n">'+pc(totalM(m,'cmv'), totalM(m,'receita'))+'</td>').join('') + '<td class="n">'+pc(meses.reduce((a,m)=>a+totalM(m,'cmv'),0), meses.reduce((a,m)=>a+totalM(m,'receita'),0))+'</td></tr>';
+    h += '<tr class="tot"><td>Mão de obra % da receita</td>' + meses.map(m=>'<td class="n">'+pc(totalM(m,'mo'), totalM(m,'receita'))+'</td>').join('') + '<td class="n">'+pc(meses.reduce((a,m)=>a+totalM(m,'mo'),0), meses.reduce((a,m)=>a+totalM(m,'receita'),0))+'</td></tr>';
+    return h + '</tbody></table></div>';
+  }
+  if(!meses.length){ box.innerHTML = '<div class="empty" style="display:block;">Nenhum mês no período escolhido.</div>'; return; }
+  box.innerHTML = (ind==='todos' ? resumo() + ['receita','cmv','mo','eventos'].map(tabela).join('') : tabela(ind)) +
+    '<div class="hint" style="text-transform:none;font-weight:normal;">Fontes: receita por PDV e CMV por centro de custo dos arquivos de cada mês; mão de obra pelo ponto (ou pelo planejado nos dias sem ponto); eventos pelo \"Total previsto\" do Relatório. Meses sem divisão por setor mostram só o total.</div>';
+}
+function compCsv(){
+  const box = document.getElementById('comp-resultado'), L = [];
+  box.querySelectorAll('table').forEach(function(t){ L.push(t.dataset.t); t.querySelectorAll('tr').forEach(tr=>L.push([].map.call(tr.children,td=>'"'+td.textContent.replace(/"/g,'""')+'"').join(';'))); L.push(''); });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff'+L.join('\n')], {type:'text/csv;charset=utf-8'})); a.download = 'comparativo_mensal_por_setor.csv'; a.click();
+}
 </script>
 </body>
 </html>
