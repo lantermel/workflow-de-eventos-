@@ -2024,6 +2024,14 @@ teresa cristina - teresa.cristina@sirio.org.br"></textarea>
         <h2>Refeitório — indicadores e resultado</h2>
         <p class="subtle">Só o PDV Refeitório. <strong>Receita:</strong> tickets vendidos nos caixas (“BUFFET FUNCIONARIOS” no arquivo de receita) mais o desconto em folha dos CLT. <strong>CMV:</strong> centro de custo 20116. <strong>Mão de obra:</strong> só cooperados (ponto e planejamento do setor Refeitório). <strong>Despesas gerais:</strong> conta contábil 282. Não há eventos nem folha CLT no resultado. Os dados vêm dos mesmos arquivos CSV enviados em Indicadores: ao anexar receita, CMV e razão do mês, o sistema separa o Refeitório.</p>
         <div class="row3" style="align-items:end;"><div><label>Mês</label><select id="ref-mes"></select></div><div><label>Desconto em folha dos CLT no mês (R$)</label><input type="text" id="ref-desc" placeholder="0,00" inputmode="decimal"></div><div style="display:flex;gap:.5rem;flex-wrap:wrap;"><button class="btn gold sm" type="button" id="ref-aplicar" style="margin:0;">Aplicar desconto</button><button class="btn secondary sm" type="button" id="ref-csv" style="margin:0;">Exportar (CSV)</button></div></div>
+        <div class="jul-folha-ctrl" style="margin:.8rem 0;">
+          <div class="row3">
+            <div><label>Exportação de vendas (receita do Refeitório)</label><input type="file" id="ref-up-receita" accept=".csv,.txt"><div class="hint" style="text-transform:none;font-weight:normal;">Lê só as linhas &quot;BUFFET FUNCIONARIOS&quot;. O mês vem das datas do arquivo.</div></div>
+            <div><label>Requisições do almoxarifado (CMV do Refeitório)</label><input type="file" id="ref-up-cmv" accept=".csv,.txt"><div class="hint" style="text-transform:none;font-weight:normal;">Lê só o centro de custo 20116, pela Data Baixa de cada requisição. Arquivos parciais do mesmo mês se somam.</div></div>
+            <div></div>
+          </div>
+          <div class="note" id="ref-up-status" style="margin-top:.6rem;"></div>
+        </div>
         <div class="hint" id="ref-aviso" style="text-transform:none;font-weight:normal;margin:.4rem 0;"></div>
         <div class="gc-kpis" id="ref-kpis"></div>
       </div>
@@ -17086,6 +17094,56 @@ document.addEventListener('click', function(e){
     h.insertAdjacentElement('afterend', w);
   });
 })();
+</script>
+
+<script>
+/* ===== Refeitório: upload dos CSVs de receita e CMV ===== */
+async function refImportar(tipo, arquivo){
+  const {cab, sep, linhas} = setSepararLinhas(await setLerTexto(arquivo)), g = {};
+  let ok = 0;
+  const soma = (d, v)=>{ if(!g[d.ym]) g[d.ym] = {}; g[d.ym][d.dia] = (g[d.ym][d.dia]||0) + v; ok++; };
+  if(tipo === 'receita'){
+    const iData = cab.findIndex(c=>c==='DATA'), iVal = cab.findIndex(c=>c==='VALOR'), iProd = cab.findIndex(c=>c==='DESCRIÇÃO' || c==='DESCRICAO');
+    if(iData < 0 || iVal < 0 || iProd < 0) throw new Error('não achei as colunas DATA, VALOR e DESCRIÇÃO');
+    linhas.forEach(function(l){ const c = l.split(sep); if(normNome(c[iProd]||'').indexOf('BUFFET FUNCIONARIO') < 0) return;
+      const d = setDataBR((c[iData]||'').trim().slice(0,10)), v = setNum(c[iVal]); if(d && v) soma(d, v); });
+    if(!ok) throw new Error('nenhuma linha "BUFFET FUNCIONARIOS" com data e valor');
+  } else {
+    let iVal = cab.findIndex(c=>c.replace(/\s+/g,' ')==='VALOR TOTAL'); if(iVal < 0) iVal = cab.findIndex(c=>c.indexOf('VALOR')>=0 && c.indexOf('TOTAL')>=0);
+    let iData = cab.findIndex(c=>c.replace(/\s+/g,' ')==='DATA BAIXA'); if(iData < 0) iData = cab.findIndex(c=>c.indexOf('BAIXA')>=0 && c.indexOf('DATA')>=0);
+    const iCC = cab.findIndex(c=>c.replace(/\s+/g,' ')==='CENTRO CUSTO');
+    if(iVal < 0 || iData < 0 || iCC < 0) throw new Error('não achei as colunas Valor Total, Data Baixa e Centro Custo');
+    linhas.forEach(function(l){ if(/TOTAL GERAL/i.test(l)) return; const c = l.split(sep);
+      if(String(c[iCC]||'').trim() !== '20116') return;
+      const d = setDataBR(c[iData]), v = setNum(c[iVal]); if(d && v) soma(d, v); });
+    if(!ok) throw new Error('nenhuma requisição do centro de custo 20116 com Data Baixa neste arquivo');
+  }
+  return g;
+}
+async function refUpload(tipo, input){
+  const f = input.files[0]; if(!f) return;
+  const st = document.getElementById('ref-up-status'), campo = tipo === 'receita' ? 'refReceita' : 'refCmvDiario', nome = tipo === 'receita' ? 'Receita' : 'CMV';
+  st.textContent = 'Lendo ' + f.name + '...';
+  try{
+    const g = await refImportar(tipo, f), validos = refMeses(), msgs = []; let ultimo = null;
+    for(const ym of Object.keys(g).sort()){
+      if(validos.indexOf(ym) < 0){ msgs.push(mesRotulo(ym) + ' fora do período do sistema (ignorado)'); continue; }
+      if(!(await mesGarantirCarregado(ym))) throw new Error('não consegui ler os dados já salvos de ' + mesRotulo(ym));
+      const velho = {}; ((MES_DADOS[ym]||{})[campo]||[]).forEach(x=>{ velho[x[0]] = x[1]; });
+      Object.keys(g[ym]).forEach(d=>{ velho[d] = g[ym][d]; });
+      const arr = Array.from({length:mesDias(ym)}, (_,i)=>[i+1, +((velho[i+1])||0).toFixed(2)]);
+      MES_DADOS[ym] = Object.assign({}, MES_DADOS[ym], {[campo]:arr, em:new Date().toISOString(), por: currentUserName||currentUserEmail||''});
+      if(!(await mesSalvar(ym))) throw new Error('não consegui gravar ' + mesRotulo(ym));
+      msgs.push(mesRotulo(ym) + ': ' + fmtBRL(Object.keys(g[ym]).reduce((a,d)=>a+g[ym][d],0)) + ' em ' + Object.keys(g[ym]).length + ' dia(s)'); ultimo = ym;
+    }
+    if(!ultimo) throw new Error(msgs.join('; ') || 'nenhum mês reconhecido');
+    const sel = document.getElementById('ref-mes'); if(![...sel.options].some(o=>o.value===ultimo)) sel.insertAdjacentHTML('beforeend','<option value="'+ultimo+'">'+mesRotulo(ultimo)+'</option>');
+    sel.value = ultimo; refDesc(); refRender();
+    st.textContent = nome + ' do Refeitório importada. ' + msgs.join('; ') + '.'; showToast(nome + ' do Refeitório importada.');
+  }catch(e){ console.error(e); st.textContent = 'Não consegui importar: ' + e.message; showModal('Refeitório', 'Não consegui importar o arquivo: ' + e.message, true); }
+  finally{ input.value = ''; }
+}
+(function(){ ['receita','cmv'].forEach(function(t){ const el = document.getElementById('ref-up-' + t); if(el) el.addEventListener('change', function(){ refUpload(t, this); }); }); })();
 </script>
 </body>
 </html>
