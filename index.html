@@ -2013,7 +2013,7 @@ teresa cristina - teresa.cristina@sirio.org.br"></textarea>
         <h2>Relatório — Gestão de contratos e EPI</h2>
         <div class="row3"><div><label>Data do contrato — de</label><input type="date" id="gcr-de"></div><div><label>até</label><input type="date" id="gcr-ate"></div><div><label>Setor responsável</label><select id="gcr-setor"></select></div></div>
         <div class="row3"><div><label>Tipo de contrato</label><select id="gcr-tipo"></select></div><div><label>Status</label><select id="gcr-status"></select></div><div style="display:flex;align-items:end;gap:.5rem;flex-wrap:wrap;"><button class="btn secondary sm" type="button" id="gcr-limpar" style="margin:0;">Limpar filtros</button></div></div>
-        <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.5rem;"><button class="btn gold sm" type="button" id="gcr-x-c">Exportar contratos (Excel/CSV)</button><button class="btn gold sm" type="button" id="gcr-x-e">Exportar EPI (Excel/CSV)</button><button class="btn gold sm" type="button" id="gcr-x-r">Exportar resumo por setor (Excel/CSV)</button></div>
+        <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.5rem;"><button class="btn gold sm" type="button" id="gcr-x-c">Exportar contratos (Excel/CSV)</button><button class="btn gold sm" type="button" id="gcr-x-e">Exportar EPI (Excel/CSV)</button><button class="btn gold sm" type="button" id="gcr-x-r">Exportar resumo por setor (Excel/CSV)</button><button class="btn gold sm" type="button" data-imp data-imp="panel-gc-relatorio" data-titulo="Relatório — Gestão de contratos e EPI" style="margin:0;">Imprimir / PDF (paisagem)</button></div>
       </div>
       <div id="gcr-corpo"></div>
     </div>
@@ -2033,8 +2033,8 @@ teresa cristina - teresa.cristina@sirio.org.br"></textarea>
         <div class="hint" style="text-transform:none;font-weight:normal;">O desconto em folha é um valor mensal; aqui ele é dividido entre os dias com venda de ticket. Mão de obra: ponto lançado; sem ponto, o planejado.</div>
       </div>
       <div class="assunto">Gráficos</div>
-      <div class="card quadro min" id="card-ref-graf"><h2>Gráficos do mês — Refeitório</h2><div id="ref-graf"></div></div>
-      <div class="card quadro min" id="card-ref-sem"><h2>Comparativo semanal — Refeitório</h2><p class="subtle">Cada semana do mês comparada entre os meses. Semana 1 = dias 1 a 7, e assim por diante; semana 5 = dia 29 em diante.</p><div id="ref-sem"></div></div>
+      <div class="card quadro min" id="card-ref-graf"><h2>Gráficos do mês — Refeitório</h2><div style="margin:.2rem 0 .6rem;"><button class="btn gold sm" type="button" data-imp style="margin:0;">Imprimir / PDF (paisagem)</button></div><div id="ref-graf"></div></div>
+      <div class="card quadro min" id="card-ref-sem"><h2>Comparativo semanal — Refeitório</h2><p class="subtle">Cada semana do mês comparada entre os meses. Semana 1 = dias 1 a 7, e assim por diante; semana 5 = dia 29 em diante.</p><div style="margin:.2rem 0 .6rem;"><button class="btn gold sm" type="button" data-imp style="margin:0;">Imprimir / PDF (paisagem)</button></div><div id="ref-sem"></div></div>
     </div>
 
     <div class="panel" id="panel-graficos">
@@ -2051,7 +2051,7 @@ teresa cristina - teresa.cristina@sirio.org.br"></textarea>
         <div class="row3" style="align-items:end;">
           <div><label>Mês inicial</label><select id="comp-de"></select></div>
           <div><label>Mês final</label><select id="comp-ate"></select></div>
-          <div><button class="btn secondary sm" type="button" id="comp-csv" style="margin:0;">Exportar (CSV)</button></div>
+          <div style="display:flex;gap:.5rem;flex-wrap:wrap;"><button class="btn secondary sm" type="button" id="comp-csv" style="margin:0;">Exportar (CSV)</button><button class="btn gold sm" type="button" data-imp style="margin:0;">Imprimir / PDF (paisagem)</button></div>
         </div>
         <div id="comp-resultado" style="margin-top:.8rem;"></div>
       </div>
@@ -2060,6 +2060,7 @@ teresa cristina - teresa.cristina@sirio.org.br"></textarea>
         <h2>📅 Comparativo semanal por indicador</h2>
         <p class="subtle">Compara a mesma semana de cada mês (semana 1 = dias 1 a 7 … semana 5 = dia 29 em diante) para receita, CMV, mão de obra, eventos e despesas gerais. Mês em curso mostra só os dias já lançados.</p>
         <div class="row3"><div><label>Indicador</label><select id="sem-ind"><option value="todos">Todos</option><option value="receita">Receita</option><option value="cmv">CMV</option><option value="mo">Mão de obra</option><option value="evento">Eventos</option><option value="gerais">Despesas gerais</option></select></div><div><label>Mês inicial</label><select id="sem-de"></select></div><div><label>Mês final</label><select id="sem-ate"></select></div></div>
+        <div style="margin-top:.6rem;"><button class="btn gold sm" type="button" data-imp style="margin:0;">Imprimir / PDF (paisagem)</button></div>
         <div id="sem-corpo" style="margin-top:.8rem;"></div>
       </div>
       <div class="assunto">Indicadores do mês</div>
@@ -2339,7 +2340,7 @@ teresa cristina - teresa.cristina@sirio.org.br"></textarea>
           <table id="mes-table">
             <thead><tr><th>Dia</th><th style="text-align:right">Receita</th><th style="text-align:right">CMV</th>
               <th style="text-align:right">Eventos a cobrar</th><th style="text-align:right">M.O. coop</th>
-              <th style="text-align:right">% da receita</th><th style="text-align:right">Turnos</th>
+              <th style="text-align:right" title="Mão de obra ÷ (receita + eventos a cobrar)">% s/ receita + eventos</th><th style="text-align:right">Turnos</th>
               <th style="text-align:right">Folha CLT</th><th style="text-align:right">Gerais</th>
               <th style="text-align:right">Resultado</th><th>Origem</th></tr></thead>
             <tbody id="mes-tbody"></tbody>
@@ -2383,7 +2384,7 @@ teresa cristina - teresa.cristina@sirio.org.br"></textarea>
         <div style="overflow-x:auto;">
           <table id="set-table">
             <thead><tr><th>Dia</th><th style="text-align:right">Receita</th><th style="text-align:right">CMV</th>
-              <th style="text-align:right">Eventos a cobrar</th><th style="text-align:right">M.O. coop</th><th style="text-align:right">% da receita</th><th style="text-align:right">Turnos</th>
+              <th style="text-align:right">Eventos a cobrar</th><th style="text-align:right">M.O. coop</th><th style="text-align:right" title="Mão de obra ÷ (receita + eventos a cobrar)">% s/ receita + eventos</th><th style="text-align:right">Turnos</th>
               <th style="text-align:right">Folha CLT</th><th style="text-align:right">Gerais</th>
               <th style="text-align:right">Resultado</th><th style="text-align:center">Origem</th></tr></thead>
             <tbody id="set-tbody"></tbody>
@@ -9913,7 +9914,8 @@ function renderMesCorrente(){
   if(campoFolha && document.activeElement !== campoFolha) campoFolha.value = dd.folha ? dd.folha.toFixed(2) : '';
 
   const kpi=(l,v,c)=>'<div class="jul-kpi"><span class="lab">'+l+'</span><span class="val"'+(c?' style="color:'+c+'"':'')+'>'+v+'</span></div>';
-  const pctMO = T('receita')>0 ? T('moValor')/T('receita')*100 : null;
+  const baseMO = T('receita') + evMes.total;   // receita + eventos a cobrar
+  const pctMO = baseMO>0 ? T('moValor')/baseMO*100 : null;
   const el = document.getElementById('mes-kpis');
   if(el) el.innerHTML =
     kpi('M.O. cooperada', fmtBRL(T('moValor'))) +
@@ -9922,7 +9924,7 @@ function renderMesCorrente(){
     kpi('Dias pelo plano', q.filter(l=>l.origem==='plano').length) +
     kpi('Receita' + (ultDiaRec?' até '+String(ultDiaRec).padStart(2,'0'):''), fmtBRL(T('receita')), 'var(--green)') +
     kpi('A cobrar de eventos — 01 a ' + String(Math.max(ateEv,1)).padStart(2,'0') + ' (' + evMes.n + ')', fmtBRL(evMes.total), 'var(--green)') +
-    kpi('M.O. sobre receita', pctMO===null?'—':pctMO.toFixed(1)+'%', pctMO!==null && pctMO>20?'var(--red)':'var(--green)') +
+    kpi('M.O. sobre receita + eventos', pctMO===null?'—':pctMO.toFixed(1)+'%', pctMO!==null && pctMO>20?'var(--red)':'var(--green)') +
     kpi('CMV', fmtBRL(T('cmv')), 'var(--red)') +
     kpi('Folha CLT do mês', dd.folha?fmtBRL(dd.folha):'—') +
     kpi('Gerais', fmtBRL(T('gerais')), 'var(--red)') +
@@ -10000,7 +10002,7 @@ function renderMesCorrente(){
     const vazioLinha = !l.receita && !l.moValor && !l.gerais && !l.evento;
     if(vazioLinha) return '<tr><td><strong>'+String(l.dia).padStart(2,'0')+'</strong></td>' +
       '<td style="text-align:right;color:var(--gray)">—</td>'.repeat(9) + '</tr>';
-    const pct = l.receita>0 ? l.moValor/l.receita*100 : null;
+    const pct = (l.receita+(l.evento||0))>0 ? l.moValor/(l.receita+(l.evento||0))*100 : null;
     return '<tr><td><strong>'+String(l.dia).padStart(2,'0')+'</strong></td>'+
       '<td style="text-align:right">'+(l.receita?fmtBRL(l.receita):'<span style="color:var(--gray)">—</span>')+'</td>'+
       '<td style="text-align:right">'+(l.cmv?fmtBRL(l.cmv):'<span style="color:var(--gray)">—</span>')+'</td>'+
@@ -10226,10 +10228,10 @@ function initMesCorrente(){
     if(!ym){ showToast('Nenhuma competência'); return; }
     const q = mesMontarQuadro(ym);
     exportarCSV('resultado_diario_'+ym+'.csv',
-      ['Dia','Receita','CMV','Eventos a cobrar','M.O. cooperada','% da receita','Turnos','Folha CLT','Gerais','Resultado','Origem'],
+      ['Dia','Receita','CMV','Eventos a cobrar','M.O. cooperada','% s/ receita + eventos','Turnos','Folha CLT','Gerais','Resultado','Origem'],
       q.map(l=>[String(l.dia).padStart(2,'0'), l.receita.toFixed(2).replace('.',','), l.cmv.toFixed(2).replace('.',','),
         l.evento.toFixed(2).replace('.',','), l.moValor.toFixed(2).replace('.',','),
-        l.receita>0?(l.moValor/l.receita*100).toFixed(1).replace('.',',')+'%':'', l.moQtd,
+        (l.receita+(l.evento||0))>0?(l.moValor/(l.receita+(l.evento||0))*100).toFixed(1).replace('.',',')+'%':'', l.moQtd,
         l.folha.toFixed(2).replace('.',','), l.gerais.toFixed(2).replace('.',','),
         l.resultado.toFixed(2).replace('.',','), l.origem]));
   });
@@ -14551,8 +14553,8 @@ function renderSetembro(){
 
   // O percentual compara só os dias que já têm receita: incluir dias com mão de
   // obra planejada e receita ainda não lançada distorceria o indicador.
-  const comReceita = q.filter(l=>l.receita > 0);
-  const recCmp = comReceita.reduce((a,l)=>a+l.receita, 0);
+  const comReceita = q.filter(l=>l.receita > 0 || l.evento > 0);
+  const recCmp = comReceita.reduce((a,l)=>a+l.receita+l.evento, 0);   // receita + eventos
   const moCmp  = comReceita.reduce((a,l)=>a+l.moValor, 0);
   const pctMO  = recCmp > 0 ? (moCmp/recCmp*100) : null;
   const corPct = pctMO===null ? 'var(--gray)'
@@ -14567,7 +14569,7 @@ function renderSetembro(){
     kpi('Dias pelo plano', q.filter(l=>l.origem==='plano').length, 'var(--amber)') +
     kpi('Receita até ' + String(ultDiaRec).padStart(2,'0') + '/09', fmtBRL(S('receita')), 'var(--green)') +
     kpi('A cobrar de eventos', fmtBRL(S('evento')), 'var(--green)') +
-    kpi('M.O. sobre receita', pctMO===null ? '—' : pctMO.toFixed(1)+'%', corPct) +
+    kpi('M.O. sobre receita + eventos', pctMO===null ? '—' : pctMO.toFixed(1)+'%', corPct) +
     kpi('CMV', fmtBRL(S('cmv')), 'var(--red)') +
     kpi('CMV sobre receita', recCmp>0 ? (S('cmv')/recCmp*100).toFixed(1)+'%' : '—',
         recCmp>0 && (S('cmv')/recCmp*100)>45 ? 'var(--red)' : 'var(--amber)') +
@@ -14607,9 +14609,9 @@ function renderSetembro(){
   if(elNota){
     elNota.innerHTML = pctMO===null
       ? 'Sem receita lançada para calcular o percentual.'
-      : `<strong>Mão de obra cooperada representa ${pctMO.toFixed(1)}% da receita</strong> nos ${comReceita.length} dias com receita lançada ` +
-        `(${fmtBRL(moCmp)} sobre ${fmtBRL(recCmp)}). Em julho esse índice foi de 25,9% e em agosto de 14,7%, ` +
-        `no perímetro contábil de A&B. Dias sem receita lançada ficam de fora da conta.` +
+      : `<strong>Mão de obra cooperada representa ${pctMO.toFixed(1)}% da receita + eventos</strong> nos ${comReceita.length} dias com receita ou eventos lançados ` +
+        `(${fmtBRL(moCmp)} sobre ${fmtBRL(recCmp)}). Julho (25,9%) e agosto (14,7%) foram calculados só sobre a receita, sem eventos; ` +
+        `no perímetro contábil de A&B. Dias sem receita nem eventos ficam de fora da conta.` +
         (S('evento') > 0
           ? `<br><br><strong>Eventos a cobrar: ${fmtBRL(S('evento'))}</strong> em ${q.reduce((a,l)=>a+l.evQtd,0)} evento(s). ` +
             `É o custo de mão de obra e produtos que A&B adiantou e será transferido das áreas solicitantes no fechamento. ` +
@@ -14662,8 +14664,8 @@ function renderSetembro(){
       <td style="text-align:right">${l.cmv?fmtBRL(l.cmv):'—'}</td>
       <td style="text-align:right">${l.evento?`${fmtBRL(l.evento)}<span class="q">${l.evQtd}</span>`:'—'}</td>
       <td style="text-align:right">${l.moValor?fmtBRL(l.moValor):'—'}</td>
-      <td style="text-align:right">${(l.receita>0 && l.moValor>0)
-          ? `<span style="color:${(l.moValor/l.receita*100)<=20?'var(--green)':(l.moValor/l.receita*100)<=30?'var(--amber)':'var(--red)'};font-weight:bold">${(l.moValor/l.receita*100).toFixed(1)}%</span>`
+      <td style="text-align:right">${((l.receita+(l.evento||0))>0 && l.moValor>0)
+          ? `<span style="color:${(l.moValor/(l.receita+(l.evento||0))*100)<=20?'var(--green)':(l.moValor/(l.receita+(l.evento||0))*100)<=30?'var(--amber)':'var(--red)'};font-weight:bold">${(l.moValor/(l.receita+(l.evento||0))*100).toFixed(1)}%</span>`
           : '<span style="color:var(--gray)">—</span>'}</td>
       <td style="text-align:right">${l.moQtd||'—'}</td>
       <td style="text-align:right">${l.dia>ultDiaRec?'<span style="color:var(--gray)">—</span>':fmtBRL(l.folha)}</td>
@@ -14689,12 +14691,12 @@ function renderSetembro(){
 
 document.getElementById('btn-set-exportar').addEventListener('click', ()=>{
   exportarCSV('resultado_diario_setembro_2026.csv',
-    ['Dia','Receita (R$)','Eventos a cobrar (R$)','MO cooperada (R$)','% da receita','Turnos','Origem'],
+    ['Dia','Receita (R$)','Eventos a cobrar (R$)','MO cooperada (R$)','% s/ receita + eventos','Turnos','Origem'],
     setMontarQuadro().map(l=>[`${String(l.dia).padStart(2,'0')}/09/2026`,
       l.receita.toFixed(2).replace('.',','),
       l.evento.toFixed(2).replace('.',','),
       l.moValor.toFixed(2).replace('.',','),
-      (l.receita>0 && l.moValor>0) ? (l.moValor/l.receita*100).toFixed(1).replace('.',',')+'%' : '',
+      ((l.receita+(l.evento||0))>0 && l.moValor>0) ? (l.moValor/(l.receita+(l.evento||0))*100).toFixed(1).replace('.',',')+'%' : '',
       l.moQtd, l.origem]));
 });
 
@@ -16673,7 +16675,7 @@ function compRender(){
     L.forEach(function(l){ h += '<tr><td>'+l[0]+'</td>' + meses.map((m,i)=>cel(l[1](m), i ? l[1](meses[i-1]) : null)).join('') + '<td class="n">'+(vis==='val' ? fmtBRL(meses.reduce((a,m)=>a+l[1](m),0)) : '')+'</td></tr>'; });
     const pc = (a,b)=>b > 0 ? (a/b*100).toFixed(1)+'%' : '—';
     h += '<tr class="tot"><td>CMV % da receita</td>' + meses.map(m=>'<td class="n">'+pc(totalM(m,'cmv'), totalM(m,'receita'))+'</td>').join('') + '<td class="n">'+pc(meses.reduce((a,m)=>a+totalM(m,'cmv'),0), meses.reduce((a,m)=>a+totalM(m,'receita'),0))+'</td></tr>';
-    h += '<tr class="tot"><td>Mão de obra % da receita</td>' + meses.map(m=>'<td class="n">'+pc(totalM(m,'mo'), totalM(m,'receita'))+'</td>').join('') + '<td class="n">'+pc(meses.reduce((a,m)=>a+totalM(m,'mo'),0), meses.reduce((a,m)=>a+totalM(m,'receita'),0))+'</td></tr>';
+    h += '<tr class="tot"><td>Mão de obra % da receita + eventos</td>' + meses.map(m=>'<td class="n">'+pc(totalM(m,'mo'), totalM(m,'receita')+totalM(m,'eventos'))+'</td>').join('') + '<td class="n">'+pc(meses.reduce((a,m)=>a+totalM(m,'mo'),0), meses.reduce((a,m)=>a+totalM(m,'receita')+totalM(m,'eventos'),0))+'</td></tr>';
     return h + '</tbody></table></div>';
   }
   if(!meses.length){ box.innerHTML = '<div class="empty" style="display:block;">Nenhum mês no período escolhido.</div>'; return; }
@@ -17038,6 +17040,52 @@ function refCsv(){
   gcCsv('refeitorio_'+ym, ['Dia','Buffet funcionários','Desconto em folha (rateado)','Receita','CMV','Mão de obra','Despesas gerais','Resultado'], q.map(l=>[l.dia,l.buffet,l.desconto,l.receita,l.cmv,l.mo,l.gerais,l.resultado].map(x=>typeof x==='number' ? String(Math.round(x*100)/100).replace('.',',') : x)));
 }
 (function(){ document.querySelectorAll('.tab-btn[data-tab="refeitorio"]').forEach(function(b){ b.addEventListener('click', function(){ setTimeout(refInit, 60); }); }); })();
+</script>
+
+<script>
+/* ===== Imprimir / PDF (paisagem) para qualquer quadro com gráfico ===== */
+function imprimirPaisagem(raiz, titulo){
+  if(!raiz){ showToast('Nada para imprimir neste quadro.'); return; }
+  const filtros = [];
+  raiz.querySelectorAll('select, input[type="date"], input[type="text"]').forEach(function(el){
+    if(el.closest('[data-imp-oculto]')) return;
+    let v = el.tagName === 'SELECT' ? (el.value ? (el.selectedOptions[0]||{}).textContent : '') : el.value;
+    const d = el.closest('div'), l = d && d.querySelector('label');
+    if(v && l) filtros.push(l.textContent.replace(/\*/g,'').trim() + ': ' + v.trim());
+  });
+  const c = raiz.cloneNode(true);
+  c.classList.remove('quadro','min'); c.removeAttribute('id');
+  c.querySelectorAll('button, input, select, textarea, label, [data-imp], .quadro-ctrl, summary').forEach(x=>x.remove());
+  c.querySelectorAll('.row3, .row2').forEach(function(r){ if(!r.textContent.trim() && !r.querySelector('svg, table')) r.remove(); });
+  c.querySelectorAll('.card.quadro.min').forEach(x=>x.classList.remove('min'));
+  const estilos = [...document.querySelectorAll('style')].map(x=>x.textContent).join('\n');
+  const agora = new Date().toLocaleString('pt-BR');
+  const html = '<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>'+grafEsc(titulo)+'</title><style>'+estilos+
+    '\n@page{size:A4 landscape;margin:10mm;} body{background:#fff!important;padding:0!important;margin:0!important;} .card{box-shadow:none!important;border:0!important;padding:0!important;margin:0 0 8px!important;}' +
+    ' .card.quadro>h2::after{content:none!important;} .card.quadro.min>*:not(h2){display:block!important;} .gc-tw,.comp-wrap{overflow:visible!important;} table{font-size:9px!important;} .graf-box{break-inside:avoid;} .graf-grid{break-inside:auto;}' +
+    ' .cab-imp{font:12px Arial,sans-serif;color:#444;border-bottom:2px solid #C9A227;padding-bottom:4px;margin-bottom:8px;} .cab-imp strong{color:#9E1016;font-size:14px;}</style></head><body>' +
+    '<div class="cab-imp"><strong>Workflow Clube Sírio - A&amp;B, Eventos e Gestão de Contratos</strong><br>'+grafEsc(titulo)+' · emitido em '+agora+(filtros.length ? '<br>Filtros: '+grafEsc(filtros.join(' · ')) : '')+'</div>' +
+    c.outerHTML + '</body></html>';
+  let win = null; try{ win = window.open('', '_blank'); }catch(e){ win = null; }
+  if(win && win.document){ win.document.open(); win.document.write(html); win.document.close(); setTimeout(function(){ try{ win.focus(); win.print(); }catch(e){} }, 700); showToast('Quadro aberto em nova janela. Escolha "Salvar como PDF" na impressão.'); }
+  else { baixarArquivo('quadro_' + Date.now() + '.html', html, 'text/html'); showToast('Janela bloqueada pelo navegador: quadro baixado como arquivo.'); }
+}
+document.addEventListener('click', function(e){
+  const b = e.target.closest && e.target.closest('[data-imp]'); if(!b) return;
+  e.preventDefault(); e.stopPropagation();
+  const raiz = b.dataset.imp ? document.getElementById(b.dataset.imp) : b.closest('.card');
+  imprimirPaisagem(raiz, b.dataset.titulo || ((raiz && raiz.querySelector('h2')) || {}).textContent || 'Gráficos');
+}, true);
+/* quadros antigos com gráfico (Indicadores, Escala etc.) ganham o botão automaticamente */
+(function(){
+  ['esc-chart','dpd-chart','mes-chart','set-chart','ago-chart','jul-chart','indicador-chart'].forEach(function(id){
+    const el = document.getElementById(id), card = el && el.closest('.card'); if(!card || card.querySelector('[data-imp], #graf-pdf')) return;
+    const h = card.querySelector('h2'); if(!h) return;
+    const w = document.createElement('div'); w.className = 'quadro-ctrl'; w.style.margin = '.2rem 0 .6rem';
+    w.innerHTML = '<button class="btn gold sm" type="button" data-imp style="margin:0;">Imprimir / PDF (paisagem)</button>';
+    h.insertAdjacentElement('afterend', w);
+  });
+})();
 </script>
 </body>
 </html>
