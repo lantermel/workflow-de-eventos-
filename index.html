@@ -2023,7 +2023,7 @@ teresa cristina - teresa.cristina@sirio.org.br"></textarea>
       <div class="card">
         <h2>Refeitório — indicadores e resultado</h2>
         <p class="subtle">Só o PDV Refeitório. <strong>Receita:</strong> tickets vendidos nos caixas (“BUFFET FUNCIONARIOS” no arquivo de receita) mais o desconto em folha dos CLT. <strong>CMV:</strong> centro de custo 20116. <strong>Mão de obra:</strong> só cooperados (ponto e planejamento do setor Refeitório). <strong>Despesas gerais:</strong> conta contábil 282. Não há eventos nem folha CLT no resultado. Os dados vêm dos mesmos arquivos CSV enviados em Indicadores: ao anexar receita, CMV e razão do mês, o sistema separa o Refeitório.</p>
-        <div class="row3" style="align-items:end;"><div><label>Mês</label><select id="ref-mes"></select></div><div><label>Desconto em folha dos CLT no mês (R$)</label><input type="text" id="ref-desc" placeholder="0,00" inputmode="decimal"></div><div style="display:flex;gap:.5rem;flex-wrap:wrap;"><button class="btn gold sm" type="button" id="ref-aplicar" style="margin:0;">Aplicar desconto</button><button class="btn secondary sm" type="button" id="ref-csv" style="margin:0;">Exportar (CSV)</button></div></div>
+        <div class="row3" style="align-items:end;"><div><label>Mês</label><select id="ref-mes"></select></div><div><label>Desconto em folha dos CLT no mês (R$)</label><input type="text" id="ref-desc" placeholder="0,00" inputmode="decimal"></div><div style="display:flex;gap:.5rem;flex-wrap:wrap;"><button class="btn gold sm" type="button" id="ref-aplicar" style="margin:0;">Aplicar desconto</button><button class="btn secondary sm" type="button" id="ref-csv" style="margin:0;">Exportar (CSV)</button><button class="btn gold sm" type="button" data-imp data-titulo="Refeitório — indicadores e resultado" style="margin:0;">Imprimir / PDF (paisagem)</button></div></div>
         <div class="jul-folha-ctrl" style="margin:.8rem 0;">
           <div class="row3">
             <div><label>Exportação de vendas (receita do Refeitório)</label><input type="file" id="ref-up-receita" accept=".csv,.txt"><div class="hint" style="text-transform:none;font-weight:normal;">Lê só as linhas &quot;BUFFET FUNCIONARIOS&quot;. O mês vem das datas do arquivo.</div></div>
@@ -2037,6 +2037,7 @@ teresa cristina - teresa.cristina@sirio.org.br"></textarea>
       </div>
       <div class="assunto">Resultado diário</div>
       <div class="card quadro min" id="card-ref-dia"><h2>Resultado diário do Refeitório</h2>
+        <div style="margin:.2rem 0 .6rem;"><button class="btn gold sm" type="button" data-imp data-titulo="Resultado diário do Refeitório" style="margin:0;">Imprimir / PDF (paisagem)</button></div>
         <div class="gc-tw"><table><thead><tr><th>Dia</th><th>Buffet funcionários</th><th>Desconto em folha (rateado)</th><th>Receita</th><th>CMV</th><th>Mão de obra</th><th>Despesas gerais</th><th>Resultado</th></tr></thead><tbody id="ref-corpo"></tbody></table></div>
         <div class="hint" style="text-transform:none;font-weight:normal;">O desconto em folha é um valor mensal; aqui ele é dividido entre os dias com venda de ticket. Mão de obra: ponto lançado; sem ponto, o planejado.</div>
       </div>
