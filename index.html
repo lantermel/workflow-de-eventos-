@@ -2022,13 +2022,13 @@ teresa cristina - teresa.cristina@sirio.org.br"></textarea>
       <div class="quadro-ctrl"><button class="btn secondary sm" type="button" onclick="quadrosTodos('panel-refeitorio',false)">Expandir todos</button><button class="btn secondary sm" type="button" onclick="quadrosTodos('panel-refeitorio',true)">Minimizar todos</button></div>
       <div class="card">
         <h2>Refeitório — indicadores e resultado</h2>
-        <p class="subtle">Só o PDV Refeitório. <strong>Receita:</strong> tickets vendidos nos caixas (“BUFFET FUNCIONARIOS” no arquivo de receita) mais o desconto em folha dos CLT. <strong>CMV:</strong> centro de custo 20116. <strong>Mão de obra:</strong> só cooperados (ponto e planejamento do setor Refeitório). <strong>Despesas gerais:</strong> conta contábil 282. Não há eventos nem folha CLT no resultado. Os dados vêm dos mesmos arquivos CSV enviados em Indicadores: ao anexar receita, CMV e razão do mês, o sistema separa o Refeitório.</p>
+        <p class="subtle">Só o PDV Refeitório. <strong>Receita:</strong> tickets vendidos nos caixas (“BUFFET FUNCIONARIOS” no arquivo de receita) mais as refeições de cooperados e o desconto em folha dos CLT. <strong>CMV:</strong> centro de custo 20116. <strong>Mão de obra:</strong> só cooperados (ponto e planejamento do setor Refeitório). <strong>Despesas gerais:</strong> conta contábil 282. Não há eventos nem folha CLT no resultado. Os dados vêm dos mesmos arquivos CSV enviados em Indicadores: ao anexar receita, CMV e razão do mês, o sistema separa o Refeitório.</p>
         <div class="row3" style="align-items:end;"><div><label>Mês</label><select id="ref-mes"></select></div><div><label>Desconto em folha dos CLT no mês (R$)</label><input type="text" id="ref-desc" placeholder="0,00" inputmode="decimal"></div><div style="display:flex;gap:.5rem;flex-wrap:wrap;"><button class="btn gold sm" type="button" id="ref-aplicar" style="margin:0;">Aplicar desconto</button><button class="btn secondary sm" type="button" id="ref-csv" style="margin:0;">Exportar (CSV)</button><button class="btn gold sm" type="button" data-imp data-titulo="Refeitório — indicadores e resultado" style="margin:0;">Imprimir / PDF (paisagem)</button></div></div>
         <div class="jul-folha-ctrl" style="margin:.8rem 0;">
           <div class="row3">
             <div><label>Exportação de vendas (receita do Refeitório)</label><input type="file" id="ref-up-receita" accept=".csv,.txt"><div class="hint" style="text-transform:none;font-weight:normal;">Lê só as linhas &quot;BUFFET FUNCIONARIOS&quot;. O mês vem das datas do arquivo.</div></div>
             <div><label>Requisições do almoxarifado (CMV do Refeitório)</label><input type="file" id="ref-up-cmv" accept=".csv,.txt"><div class="hint" style="text-transform:none;font-weight:normal;">Lê só o centro de custo 20116, pela Data Baixa de cada requisição. Arquivos parciais do mesmo mês se somam.</div></div>
-            <div></div>
+            <div><label>Receita de refeições de cooperados (.csv)</label><input type="file" id="ref-up-coop" accept=".csv,.txt"><div class="hint" style="text-transform:none;font-weight:normal;">Soma o valor por dia. Se o arquivo tiver coluna de descrição com &quot;COOPERADO&quot;, lê só essas linhas; senão, todas as linhas com data e valor. O critério usado aparece após a importação.</div></div>
           </div>
           <div class="note" id="ref-up-status" style="margin-top:.6rem;"></div>
         </div>
@@ -2038,7 +2038,7 @@ teresa cristina - teresa.cristina@sirio.org.br"></textarea>
       <div class="assunto">Resultado diário</div>
       <div class="card quadro min" id="card-ref-dia"><h2>Resultado diário do Refeitório</h2>
         <div style="margin:.2rem 0 .6rem;"><button class="btn gold sm" type="button" data-imp data-titulo="Resultado diário do Refeitório" style="margin:0;">Imprimir / PDF (paisagem)</button></div>
-        <div class="gc-tw"><table><thead><tr><th>Dia</th><th>Buffet funcionários</th><th>Desconto em folha (rateado)</th><th>Receita</th><th>CMV</th><th>Mão de obra</th><th>Despesas gerais</th><th>Resultado</th></tr></thead><tbody id="ref-corpo"></tbody></table></div>
+        <div class="gc-tw"><table><thead><tr><th>Dia</th><th>Buffet funcionários</th><th>Refeições de cooperados</th><th>Desconto em folha (rateado)</th><th>Receita</th><th>CMV</th><th>Mão de obra</th><th>Despesas gerais</th><th>Resultado</th></tr></thead><tbody id="ref-corpo"></tbody></table></div>
         <div class="hint" style="text-transform:none;font-weight:normal;">O desconto em folha é um valor mensal; aqui ele é dividido entre os dias com venda de ticket. Mão de obra: ponto lançado; sem ponto, o planejado.</div>
       </div>
       <div class="assunto">Gráficos</div>
@@ -16987,13 +16987,14 @@ function refMO(ym){
 }
 function refQuadro(ym){
   const dd = MES_DADOS[ym] || {}, n = mesDias(ym), mo = refMO(ym), rec = {}, cmv = {}, ger = {};
+  const coop = {}; (dd.refCoop||[]).forEach(x=>{ coop[x[0]] = x[1]; });
   (dd.refReceita||[]).forEach(x=>{ rec[x[0]] = x[1]; }); (dd.refCmvDiario||[]).forEach(x=>{ cmv[x[0]] = x[1]; }); (dd.refGerais||[]).forEach(x=>{ ger[x[0]] = x[1]; });
-  const desc = +dd.refDescFolha || 0, com = []; for(let d=1; d<=n; d++) if(rec[d] > 0) com.push(d);
+  const desc = +dd.refDescFolha || 0, com = []; for(let d=1; d<=n; d++) if(rec[d] > 0 || coop[d] > 0) com.push(d);
   const base = com.length ? com : Array.from({length:n},(_,i)=>i+1);
   return Array.from({length:n}, function(_,i){
     const dia = i+1, r = mo.real[dia], p = mo.proj[dia], m = (r && r.v > 0) ? r.v : ((p && p.v > 0) ? p.v : 0);
-    const bf = rec[dia]||0, df = base.indexOf(dia) >= 0 ? desc/base.length : 0, c = cmv[dia]||0, g = ger[dia]||0;
-    return { dia:dia, buffet:bf, desconto:df, receita:bf+df, cmv:c, mo:m, gerais:g, evento:0, resultado:bf+df-c-m-g };
+    const bf = rec[dia]||0, cp = coop[dia]||0, df = base.indexOf(dia) >= 0 ? desc/base.length : 0, c = cmv[dia]||0, g = ger[dia]||0;
+    return { dia:dia, buffet:bf, coop:cp, desconto:df, receita:bf+cp+df, cmv:c, mo:m, gerais:g, evento:0, resultado:bf+cp+df-c-m-g };
   });
 }
 function refMeses(){ return grafMeses().filter(m=>m >= MES_PRIMEIRA); }
@@ -17024,7 +17025,7 @@ function refRender(){
   const rec = S('receita'), cmv = S('cmv'), mo = S('mo'), ger = S('gerais'), res = S('resultado');
   const pc = v => rec > 0 ? ' ('+(v/rec*100).toFixed(1).replace('.',',')+'%)' : '';
   const k = (t,v,c)=>'<div class="gc-kpi '+(c||'')+'"><b style="font-size:1.15rem;">'+v+'</b><span>'+t+'</span></div>';
-  document.getElementById('ref-kpis').innerHTML = k('Receita total',fmtBRL(rec)) + k('Buffet funcionários (tickets)',fmtBRL(S('buffet'))) + k('Desconto em folha CLT',fmtBRL(S('desconto'))) +
+  document.getElementById('ref-kpis').innerHTML = k('Receita total',fmtBRL(rec)) + k('Buffet funcionários (tickets)',fmtBRL(S('buffet'))) + k('Refeições de cooperados',fmtBRL(S('coop'))) + k('Desconto em folha CLT',fmtBRL(S('desconto'))) +
     k('CMV'+pc(cmv),fmtBRL(cmv)) + k('Mão de obra cooperada'+pc(mo),fmtBRL(mo)) + k('Despesas gerais'+pc(ger),fmtBRL(ger)) + k('Resultado'+pc(res),fmtBRL(res), res < 0 ? 'er' : '');
   const falta = []; if(!(dd.refReceita||[]).some(x=>x[1]>0)) falta.push('receita (anexe o arquivo de receita do mês em Indicadores)');
   if(!(dd.refCmvDiario||[]).length) falta.push('CMV do centro de custo 20116 (o arquivo de CMV precisa ter linhas desse centro de custo e a coluna Data Baixa)');
@@ -17032,13 +17033,13 @@ function refRender(){
   if(!dd.refDescFolha) falta.push('desconto em folha dos CLT (campo acima)');
   document.getElementById('ref-aviso').innerHTML = falta.length ? '<span style="color:var(--amber)">Ainda sem: '+falta.join('; ')+'.</span>' : '';
   const fx = v => v ? fmtBRL2(v) : '—';
-  document.getElementById('ref-corpo').innerHTML = q.map(l=>'<tr><td>'+String(l.dia).padStart(2,'0')+'</td><td>'+fx(l.buffet)+'</td><td>'+fx(l.desconto)+'</td><td>'+fx(l.receita)+'</td><td>'+fx(l.cmv)+'</td><td>'+fx(l.mo)+'</td><td>'+fx(l.gerais)+'</td><td'+(l.resultado<0?' style="color:var(--red)"':'')+'>'+(l.receita||l.cmv||l.mo||l.gerais ? fmtBRL2(l.resultado) : '—')+'</td></tr>').join('') +
-    '<tr class="tot"><td><strong>Total</strong></td><td><strong>'+fmtBRL2(S('buffet'))+'</strong></td><td><strong>'+fmtBRL2(S('desconto'))+'</strong></td><td><strong>'+fmtBRL2(rec)+'</strong></td><td><strong>'+fmtBRL2(cmv)+'</strong></td><td><strong>'+fmtBRL2(mo)+'</strong></td><td><strong>'+fmtBRL2(ger)+'</strong></td><td><strong>'+fmtBRL2(res)+'</strong></td></tr>';
+  document.getElementById('ref-corpo').innerHTML = q.map(l=>'<tr><td>'+String(l.dia).padStart(2,'0')+'</td><td>'+fx(l.buffet)+'</td><td>'+fx(l.coop)+'</td><td>'+fx(l.desconto)+'</td><td>'+fx(l.receita)+'</td><td>'+fx(l.cmv)+'</td><td>'+fx(l.mo)+'</td><td>'+fx(l.gerais)+'</td><td'+(l.resultado<0?' style="color:var(--red)"':'')+'>'+(l.receita||l.cmv||l.mo||l.gerais ? fmtBRL2(l.resultado) : '—')+'</td></tr>').join('') +
+    '<tr class="tot"><td><strong>Total</strong></td><td><strong>'+fmtBRL2(S('buffet'))+'</strong></td><td><strong>'+fmtBRL2(S('coop'))+'</strong></td><td><strong>'+fmtBRL2(S('desconto'))+'</strong></td><td><strong>'+fmtBRL2(rec)+'</strong></td><td><strong>'+fmtBRL2(cmv)+'</strong></td><td><strong>'+fmtBRL2(mo)+'</strong></td><td><strong>'+fmtBRL2(ger)+'</strong></td><td><strong>'+fmtBRL2(res)+'</strong></td></tr>';
   const cats = q.map(l=>String(l.dia).padStart(2,'0'));
   const box = (t,c)=>'<div class="graf-box"><h3>'+t+'</h3>'+c+'</div>';
   document.getElementById('ref-graf').innerHTML = '<div class="graf-grid">' +
     box('Receita x custos por dia', grafBarras(cats, [{nome:'Receita', valores:q.map(l=>l.receita), cor:'#2E7D5B'}, {nome:'CMV + mão de obra + gerais', valores:q.map(l=>l.cmv+l.mo+l.gerais), cor:'#B23A3A'}], {altura:250})) +
-    box('Composição da receita', grafPizza([{rotulo:'Buffet funcionários',valor:S('buffet'),cor:'#2E7D5B'},{rotulo:'Desconto em folha CLT',valor:S('desconto'),cor:'#3B6FB6'}])) +
+    box('Composição da receita', grafPizza([{rotulo:'Buffet funcionários',valor:S('buffet'),cor:'#2E7D5B'},{rotulo:'Refeições de cooperados',valor:S('coop'),cor:'#C9A227'},{rotulo:'Desconto em folha CLT',valor:S('desconto'),cor:'#3B6FB6'}])) +
     box('Composição dos custos', grafPizza([{rotulo:'CMV',valor:cmv,cor:'#C4161C'},{rotulo:'Mão de obra cooperada',valor:mo,cor:'#C9A227'},{rotulo:'Despesas gerais',valor:ger,cor:'#5B6373'}])) +
     box('Resultado por dia', grafBarras(cats, [{nome:'Resultado', valores:q.map(l=>l.resultado), cor:'#3B6FB6'}], {altura:250})) + '</div>';
   const ms = refMeses();
@@ -17046,7 +17047,7 @@ function refRender(){
 }
 function refCsv(){
   const ym = document.getElementById('ref-mes').value, q = refQuadro(ym);
-  gcCsv('refeitorio_'+ym, ['Dia','Buffet funcionários','Desconto em folha (rateado)','Receita','CMV','Mão de obra','Despesas gerais','Resultado'], q.map(l=>[l.dia,l.buffet,l.desconto,l.receita,l.cmv,l.mo,l.gerais,l.resultado].map(x=>typeof x==='number' ? String(Math.round(x*100)/100).replace('.',',') : x)));
+  gcCsv('refeitorio_'+ym, ['Dia','Buffet funcionários','Refeições de cooperados','Desconto em folha (rateado)','Receita','CMV','Mão de obra','Despesas gerais','Resultado'], q.map(l=>[l.dia,l.buffet,l.coop,l.desconto,l.receita,l.cmv,l.mo,l.gerais,l.resultado].map(x=>typeof x==='number' ? String(Math.round(x*100)/100).replace('.',',') : x)));
 }
 (function(){ document.querySelectorAll('.tab-btn[data-tab="refeitorio"]').forEach(function(b){ b.addEventListener('click', function(){ setTimeout(refInit, 60); }); }); })();
 </script>
@@ -17099,6 +17100,7 @@ document.addEventListener('click', function(e){
 
 <script>
 /* ===== Refeitório: upload dos CSVs de receita e CMV ===== */
+let REF_META = '';
 async function refImportar(tipo, arquivo){
   const {cab, sep, linhas} = setSepararLinhas(await setLerTexto(arquivo)), g = {};
   let ok = 0;
@@ -17109,6 +17111,15 @@ async function refImportar(tipo, arquivo){
     linhas.forEach(function(l){ const c = l.split(sep); if(normNome(c[iProd]||'').indexOf('BUFFET FUNCIONARIO') < 0) return;
       const d = setDataBR((c[iData]||'').trim().slice(0,10)), v = setNum(c[iVal]); if(d && v) soma(d, v); });
     if(!ok) throw new Error('nenhuma linha "BUFFET FUNCIONARIOS" com data e valor');
+  } else if(tipo === 'coop'){
+    const iData = cab.findIndex(c=>c==='DATA' || c.indexOf('DATA')===0), iVal = cab.findIndex(c=>c==='VALOR' || c==='VALOR TOTAL' || c==='TOTAL') >= 0 ? cab.findIndex(c=>c==='VALOR' || c==='VALOR TOTAL' || c==='TOTAL') : cab.findIndex(c=>c.indexOf('VALOR')>=0);
+    const iProd = cab.findIndex(c=>c==='DESCRIÇÃO' || c==='DESCRICAO');
+    if(iData < 0 || iVal < 0) throw new Error('não achei as colunas de data e valor');
+    const cand = linhas.map(l=>l.split(sep)).map(c=>({d:setDataBR((c[iData]||'').trim().slice(0,10)), v:setNum(c[iVal]), t:iProd >= 0 ? normNome(c[iProd]||'') : ''})).filter(x=>x.d && x.v);
+    const so = cand.filter(x=>x.t.indexOf('COOPERAD') >= 0), uso = so.length ? so : cand;
+    REF_META = (so.length ? 'só linhas com "COOPERADO" na descrição' : 'todas as linhas com data e valor') + ' (' + uso.length + ' linha(s))';
+    uso.forEach(x=>soma(x.d, x.v));
+    if(!ok) throw new Error('nenhuma linha com data e valor');
   } else {
     let iVal = cab.findIndex(c=>c.replace(/\s+/g,' ')==='VALOR TOTAL'); if(iVal < 0) iVal = cab.findIndex(c=>c.indexOf('VALOR')>=0 && c.indexOf('TOTAL')>=0);
     let iData = cab.findIndex(c=>c.replace(/\s+/g,' ')==='DATA BAIXA'); if(iData < 0) iData = cab.findIndex(c=>c.indexOf('BAIXA')>=0 && c.indexOf('DATA')>=0);
@@ -17123,7 +17134,7 @@ async function refImportar(tipo, arquivo){
 }
 async function refUpload(tipo, input){
   const f = input.files[0]; if(!f) return;
-  const st = document.getElementById('ref-up-status'), campo = tipo === 'receita' ? 'refReceita' : 'refCmvDiario', nome = tipo === 'receita' ? 'Receita' : 'CMV';
+  const st = document.getElementById('ref-up-status'), campo = {receita:'refReceita', cmv:'refCmvDiario', coop:'refCoop'}[tipo], nome = {receita:'Receita', cmv:'CMV', coop:'Receita de refeições de cooperados'}[tipo];
   st.textContent = 'Lendo ' + f.name + '...';
   try{
     const g = await refImportar(tipo, f), validos = refMeses(), msgs = []; let ultimo = null;
@@ -17140,11 +17151,11 @@ async function refUpload(tipo, input){
     if(!ultimo) throw new Error(msgs.join('; ') || 'nenhum mês reconhecido');
     const sel = document.getElementById('ref-mes'); if(![...sel.options].some(o=>o.value===ultimo)) sel.insertAdjacentHTML('beforeend','<option value="'+ultimo+'">'+mesRotulo(ultimo)+'</option>');
     sel.value = ultimo; refDesc(); refRender();
-    st.textContent = nome + ' do Refeitório importada. ' + msgs.join('; ') + '.'; showToast(nome + ' do Refeitório importada.');
+    const rot = tipo === 'coop' ? nome : nome + ' do Refeitório'; st.textContent = rot + ' importada. ' + msgs.join('; ') + '.' + (tipo === 'coop' ? ' Critério: ' + REF_META + '.' : ''); showToast(rot + ' importada.');
   }catch(e){ console.error(e); st.textContent = 'Não consegui importar: ' + e.message; showModal('Refeitório', 'Não consegui importar o arquivo: ' + e.message, true); }
   finally{ input.value = ''; }
 }
-(function(){ ['receita','cmv'].forEach(function(t){ const el = document.getElementById('ref-up-' + t); if(el) el.addEventListener('change', function(){ refUpload(t, this); }); }); })();
+(function(){ ['receita','cmv','coop'].forEach(function(t){ const el = document.getElementById('ref-up-' + t); if(el) el.addEventListener('change', function(){ refUpload(t, this); }); }); })();
 </script>
 </body>
 </html>
