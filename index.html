@@ -2028,7 +2028,7 @@ teresa cristina - teresa.cristina@sirio.org.br"></textarea>
           <div class="row3">
             <div><label>Exportação de vendas (receita do Refeitório)</label><input type="file" id="ref-up-receita" accept=".csv,.txt"><div class="hint" style="text-transform:none;font-weight:normal;">Lê só as linhas &quot;BUFFET FUNCIONARIOS&quot;. O mês vem das datas do arquivo.</div></div>
             <div><label>Requisições do almoxarifado (CMV do Refeitório)</label><input type="file" id="ref-up-cmv" accept=".csv,.txt"><div class="hint" style="text-transform:none;font-weight:normal;">Lê só o centro de custo 20116, pela Data Baixa de cada requisição. Arquivos parciais do mesmo mês se somam.</div></div>
-            <div><label>Receita de refeições de cooperados (.csv)</label><input type="file" id="ref-up-coop" accept=".csv,.txt"><div class="hint" style="text-transform:none;font-weight:normal;">Soma o valor por dia. Se o arquivo tiver coluna de descrição com &quot;COOPERADO&quot;, lê só essas linhas; senão, todas as linhas com data e valor. O critério usado aparece após a importação.</div></div>
+            <div><label>Receita de refeições de cooperados (razão .csv)</label><input type="file" id="ref-up-coop" accept=".csv,.txt"><div class="hint" style="text-transform:none;font-weight:normal;">Lê o razão: soma o campo Crédito das linhas em que o campo Nome contém COOPERATIVA ou SIREMM, por data. Arquivos parciais do mesmo mês se somam.</div></div>
           </div>
           <div class="note" id="ref-up-status" style="margin-top:.6rem;"></div>
         </div>
@@ -17101,8 +17101,33 @@ document.addEventListener('click', function(e){
 <script>
 /* ===== Refeitório: upload dos CSVs de receita e CMV ===== */
 let REF_META = '';
+function refImportarCoop(texto){
+  const n = x => String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().trim();
+  const L = texto.split(/\r?\n/).filter(l=>l.trim());
+  let h = -1, sep = ';';
+  for(let i=0; i<Math.min(L.length,40); i++){ const t = n(L[i]);
+    if(t.indexOf('NOME') >= 0 && t.indexOf('CREDITO') >= 0){ h = i; const pv = L[i].split(';').length, vg = L[i].split(',').length, tb = L[i].split('\t').length; sep = (pv >= vg && pv >= tb) ? ';' : (tb > vg ? '\t' : ','); break; } }
+  if(h < 0) throw new Error('não achei o cabeçalho com as colunas Nome e Crédito');
+  const split = function(l){ if(l.indexOf('"') < 0) return l.split(sep); const r = []; let c = '', q = false;
+    for(const ch of l){ if(ch === '"') q = !q; else if(ch === sep && !q){ r.push(c); c = ''; } else c += ch; } r.push(c); return r; };
+  const cab = split(L[h]).map(n);
+  let iNome = cab.indexOf('NOME'); if(iNome < 0) iNome = cab.findIndex(c=>c.indexOf('NOME')===0);
+  const iCred = cab.findIndex(c=>c==='CREDITO'); let iData = cab.indexOf('DATA'); if(iData < 0) iData = cab.findIndex(c=>c.indexOf('DATA')===0);
+  if(iNome < 0 || iCred < 0 || iData < 0) throw new Error('preciso das colunas Data, Nome e Crédito; encontrei: ' + cab.filter(Boolean).join(', '));
+  const g = {}; let ok = 0;
+  for(let i=h+1; i<L.length; i++){
+    const c = split(L[i]), nm = n(c[iNome]); if(nm.indexOf('COOPERATIVA') < 0 && nm.indexOf('SIREMM') < 0) continue;
+    const d = setDataBR((c[iData]||'').trim().slice(0,10)), v = setNum(c[iCred]); if(!d || !v) continue;
+    if(!g[d.ym]) g[d.ym] = {}; g[d.ym][d.dia] = (g[d.ym][d.dia]||0) + v; ok++;
+  }
+  REF_META = 'linhas com COOPERATIVA ou SIREMM no campo Nome, valor do campo Crédito (' + ok + ' linha(s))';
+  if(!ok) throw new Error('nenhuma linha com COOPERATIVA ou SIREMM no campo Nome e valor em Crédito');
+  return g;
+}
 async function refImportar(tipo, arquivo){
-  const {cab, sep, linhas} = setSepararLinhas(await setLerTexto(arquivo)), g = {};
+  const texto = await setLerTexto(arquivo);
+  if(tipo === 'coop') return refImportarCoop(texto);
+  const {cab, sep, linhas} = setSepararLinhas(texto), g = {};
   let ok = 0;
   const soma = (d, v)=>{ if(!g[d.ym]) g[d.ym] = {}; g[d.ym][d.dia] = (g[d.ym][d.dia]||0) + v; ok++; };
   if(tipo === 'receita'){
@@ -17111,15 +17136,6 @@ async function refImportar(tipo, arquivo){
     linhas.forEach(function(l){ const c = l.split(sep); if(normNome(c[iProd]||'').indexOf('BUFFET FUNCIONARIO') < 0) return;
       const d = setDataBR((c[iData]||'').trim().slice(0,10)), v = setNum(c[iVal]); if(d && v) soma(d, v); });
     if(!ok) throw new Error('nenhuma linha "BUFFET FUNCIONARIOS" com data e valor');
-  } else if(tipo === 'coop'){
-    const iData = cab.findIndex(c=>c==='DATA' || c.indexOf('DATA')===0), iVal = cab.findIndex(c=>c==='VALOR' || c==='VALOR TOTAL' || c==='TOTAL') >= 0 ? cab.findIndex(c=>c==='VALOR' || c==='VALOR TOTAL' || c==='TOTAL') : cab.findIndex(c=>c.indexOf('VALOR')>=0);
-    const iProd = cab.findIndex(c=>c==='DESCRIÇÃO' || c==='DESCRICAO');
-    if(iData < 0 || iVal < 0) throw new Error('não achei as colunas de data e valor');
-    const cand = linhas.map(l=>l.split(sep)).map(c=>({d:setDataBR((c[iData]||'').trim().slice(0,10)), v:setNum(c[iVal]), t:iProd >= 0 ? normNome(c[iProd]||'') : ''})).filter(x=>x.d && x.v);
-    const so = cand.filter(x=>x.t.indexOf('COOPERAD') >= 0), uso = so.length ? so : cand;
-    REF_META = (so.length ? 'só linhas com "COOPERADO" na descrição' : 'todas as linhas com data e valor') + ' (' + uso.length + ' linha(s))';
-    uso.forEach(x=>soma(x.d, x.v));
-    if(!ok) throw new Error('nenhuma linha com data e valor');
   } else {
     let iVal = cab.findIndex(c=>c.replace(/\s+/g,' ')==='VALOR TOTAL'); if(iVal < 0) iVal = cab.findIndex(c=>c.indexOf('VALOR')>=0 && c.indexOf('TOTAL')>=0);
     let iData = cab.findIndex(c=>c.replace(/\s+/g,' ')==='DATA BAIXA'); if(iData < 0) iData = cab.findIndex(c=>c.indexOf('BAIXA')>=0 && c.indexOf('DATA')>=0);
