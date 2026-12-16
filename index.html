@@ -445,6 +445,7 @@
 .gc-kpi.er b{color:var(--red);} .gc-kpi.al b{color:var(--amber);}
 .gc-chip{display:inline-block;background:var(--ice);border-radius:10px;padding:.05rem .5rem;margin:.05rem;font-size:.72rem;}
 .gc-tw{overflow-x:auto;margin-bottom:.6rem;} .gc-tw table{font-size:.8rem;} .gc-act{display:flex;gap:.3rem;} .gc-arq{font-size:.72rem;color:var(--gray);margin-top:.2rem;}
+.ref-mesref{font-size:.95rem;margin:.5rem 0;color:var(--navy);font-weight:bold;}
 </style>
 <style id="layout-2niveis">
 /* ===== LAYOUT DE DOIS NÍVEIS: grupos no topo + submenus na lateral ===== */
@@ -2019,12 +2020,12 @@ teresa cristina - teresa.cristina@sirio.org.br"></textarea>
     </div>
 
     <div class="panel" id="panel-refeitorio">
-      <div class="quadro-ctrl"><button class="btn secondary sm" type="button" onclick="quadrosTodos('panel-refeitorio',false)">Expandir todos</button><button class="btn secondary sm" type="button" onclick="quadrosTodos('panel-refeitorio',true)">Minimizar todos</button></div>
+      <div class="quadro-ctrl"><button class="btn gold sm" type="button" data-imp="panel-refeitorio" data-paginas="1" data-pre="refRender" data-titulo="Refeitório — relatório completo">Imprimir tudo em um PDF (paisagem)</button><button class="btn secondary sm" type="button" onclick="quadrosTodos('panel-refeitorio',false)">Expandir todos</button><button class="btn secondary sm" type="button" onclick="quadrosTodos('panel-refeitorio',true)">Minimizar todos</button></div>
       <div class="card">
         <h2>Refeitório — indicadores e resultado</h2>
         <p class="subtle">Só o PDV Refeitório. <strong>Receita:</strong> tickets vendidos nos caixas (“BUFFET FUNCIONARIOS” no arquivo de receita) mais as refeições de cooperados e o desconto em folha dos CLT. <strong>CMV:</strong> centro de custo 20116. <strong>Mão de obra:</strong> só cooperados (ponto e planejamento do setor Refeitório). <strong>Despesas gerais:</strong> conta contábil 282. Não há eventos nem folha CLT no resultado. Os dados vêm dos mesmos arquivos CSV enviados em Indicadores: ao anexar receita, CMV e razão do mês, o sistema separa o Refeitório.</p>
         <div class="row3" style="align-items:end;"><div><label>Mês</label><select id="ref-mes"></select></div><div><label>Desconto em folha dos CLT no mês (R$)</label><input type="text" id="ref-desc" placeholder="0,00" inputmode="decimal"></div><div style="display:flex;gap:.5rem;flex-wrap:wrap;"><button class="btn gold sm" type="button" id="ref-aplicar" style="margin:0;">Aplicar desconto</button><button class="btn secondary sm" type="button" id="ref-csv" style="margin:0;">Exportar (CSV)</button><button class="btn gold sm" type="button" data-imp data-titulo="Refeitório — indicadores e resultado" style="margin:0;">Imprimir / PDF (paisagem)</button></div></div>
-        <div class="jul-folha-ctrl" style="margin:.8rem 0;">
+        <div class="jul-folha-ctrl" data-imp-oculto style="margin:.8rem 0;">
           <div class="row3">
             <div><label>Exportação de vendas (receita do Refeitório)</label><input type="file" id="ref-up-receita" accept=".csv,.txt"><div class="hint" style="text-transform:none;font-weight:normal;">Lê só as linhas &quot;BUFFET FUNCIONARIOS&quot;. O mês vem das datas do arquivo.</div></div>
             <div><label>Requisições do almoxarifado (CMV do Refeitório)</label><input type="file" id="ref-up-cmv" accept=".csv,.txt"><div class="hint" style="text-transform:none;font-weight:normal;">Lê só o centro de custo 20116, pela Data Baixa de cada requisição. Arquivos parciais do mesmo mês se somam.</div></div>
@@ -2033,11 +2034,13 @@ teresa cristina - teresa.cristina@sirio.org.br"></textarea>
           <div class="note" id="ref-up-status" style="margin-top:.6rem;"></div>
         </div>
         <div class="hint" id="ref-aviso" style="text-transform:none;font-weight:normal;margin:.4rem 0;"></div>
+        <div class="ref-mesref" id="ref-mes-top"></div>
         <div class="gc-kpis" id="ref-kpis"></div>
       </div>
       <div class="assunto">Resultado diário</div>
       <div class="card quadro min" id="card-ref-dia"><h2>Resultado diário do Refeitório</h2>
         <div style="margin:.2rem 0 .6rem;"><button class="btn gold sm" type="button" data-imp data-titulo="Resultado diário do Refeitório" style="margin:0;">Imprimir / PDF (paisagem)</button></div>
+        <div class="ref-mesref" id="ref-mes-dia"></div>
         <div class="gc-tw"><table><thead><tr><th>Dia</th><th>Buffet funcionários</th><th>Refeições de cooperados</th><th>Desconto em folha (rateado)</th><th>Receita</th><th>CMV</th><th>Mão de obra</th><th>Despesas gerais</th><th>Resultado</th></tr></thead><tbody id="ref-corpo"></tbody></table></div>
         <div class="hint" style="text-transform:none;font-weight:normal;">O desconto em folha é um valor mensal; aqui ele é dividido entre os dias com venda de ticket. Mão de obra: ponto lançado; sem ponto, o planejado.</div>
       </div>
@@ -2047,7 +2050,7 @@ teresa cristina - teresa.cristina@sirio.org.br"></textarea>
     </div>
 
     <div class="panel" id="panel-graficos">
-      <div class="quadro-ctrl"><button class="btn secondary sm" type="button" onclick="quadrosTodos('panel-graficos',false)">Expandir todos</button><button class="btn secondary sm" type="button" onclick="quadrosTodos('panel-graficos',true)">Minimizar todos</button></div>
+      <div class="quadro-ctrl"><button class="btn gold sm" type="button" data-imp="panel-graficos" data-paginas="1" data-pre="compInit,semInit,renderGraficos" data-titulo="Gráficos — relatório completo">Imprimir tudo em um PDF (paisagem)</button><button class="btn secondary sm" type="button" onclick="quadrosTodos('panel-graficos',false)">Expandir todos</button><button class="btn secondary sm" type="button" onclick="quadrosTodos('panel-graficos',true)">Minimizar todos</button></div>
       <div class="assunto">Comparativo</div>
       <div class="card quadro min" id="card-comp">
         <h2>📊 Comparativo mensal por setor — Receita, CMV, Mão de obra e Eventos</h2>
@@ -17054,7 +17057,7 @@ function refCsv(){
 
 <script>
 /* ===== Imprimir / PDF (paisagem) para qualquer quadro com gráfico ===== */
-function imprimirPaisagem(raiz, titulo){
+function imprimirPaisagem(raiz, titulo, opts){
   if(!raiz){ showToast('Nada para imprimir neste quadro.'); return; }
   const filtros = [];
   raiz.querySelectorAll('select, input[type="date"], input[type="text"]').forEach(function(el){
@@ -17068,6 +17071,13 @@ function imprimirPaisagem(raiz, titulo){
   c.querySelectorAll('button, input, select, textarea, label, [data-imp], .quadro-ctrl, summary').forEach(x=>x.remove());
   c.querySelectorAll('.row3, .row2').forEach(function(r){ if(!r.textContent.trim() && !r.querySelector('svg, table')) r.remove(); });
   c.querySelectorAll('.card.quadro.min').forEach(x=>x.classList.remove('min'));
+  c.querySelectorAll('[data-imp-oculto]').forEach(x=>x.remove());
+  if(opts && opts.paginas){   // relatório completo: cada quadro começa em uma página nova
+    c.querySelectorAll('.card.quadro').forEach(function(q){
+      const p = q.previousElementSibling, alvo = (p && p.classList.contains('assunto')) ? p : q;
+      if(alvo.previousElementSibling) alvo.style.breakBefore = 'page';
+    });
+  }
   const estilos = [...document.querySelectorAll('style')].map(x=>x.textContent).join('\n');
   const agora = new Date().toLocaleString('pt-BR');
   const html = '<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>'+grafEsc(titulo)+'</title><style>'+estilos+
@@ -17080,11 +17090,12 @@ function imprimirPaisagem(raiz, titulo){
   if(win && win.document){ win.document.open(); win.document.write(html); win.document.close(); setTimeout(function(){ try{ win.focus(); win.print(); }catch(e){} }, 700); showToast('Quadro aberto em nova janela. Escolha "Salvar como PDF" na impressão.'); }
   else { baixarArquivo('quadro_' + Date.now() + '.html', html, 'text/html'); showToast('Janela bloqueada pelo navegador: quadro baixado como arquivo.'); }
 }
-document.addEventListener('click', function(e){
+document.addEventListener('click', async function(e){
   const b = e.target.closest && e.target.closest('[data-imp]'); if(!b) return;
   e.preventDefault(); e.stopPropagation();
+  if(b.dataset.pre){ for(const f of b.dataset.pre.split(',')){ try{ await Promise.resolve(window[f]()); }catch(x){ console.error(x); } } }   // garante que todos os quadros estão desenhados
   const raiz = b.dataset.imp ? document.getElementById(b.dataset.imp) : b.closest('.card');
-  imprimirPaisagem(raiz, b.dataset.titulo || ((raiz && raiz.querySelector('h2')) || {}).textContent || 'Gráficos');
+  imprimirPaisagem(raiz, b.dataset.titulo || ((raiz && raiz.querySelector('h2')) || {}).textContent || 'Gráficos', {paginas: !!b.dataset.paginas});
 }, true);
 /* quadros antigos com gráfico (Indicadores, Escala etc.) ganham o botão automaticamente */
 (function(){
@@ -17172,6 +17183,30 @@ async function refUpload(tipo, input){
   finally{ input.value = ''; }
 }
 (function(){ ['receita','cmv','coop'].forEach(function(t){ const el = document.getElementById('ref-up-' + t); if(el) el.addEventListener('change', function(){ refUpload(t, this); }); }); })();
+</script>
+
+<script>
+/* ===== Refeitório: mês de referência visível em telas, gráficos e impressões ===== */
+(function(){
+  const _antes = refRender;
+  refRender = function(){ _antes(); refMesRef(); };
+})();
+function refMesRef(){
+  const ym = (document.getElementById('ref-mes')||{}).value; if(!ym) return;
+  const r = mesRotulo(ym), tag = 'Mês de referência: <strong>' + r + '</strong>';
+  ['ref-mes-top','ref-mes-dia'].forEach(function(id){ const e = document.getElementById(id); if(e) e.innerHTML = tag; });
+  const ms = refMeses(), per = ms.length > 1 ? mesRotulo(ms[0]) + ' a ' + mesRotulo(ms[ms.length-1]) : (ms[0] ? mesRotulo(ms[0]) : r);
+  const g = document.getElementById('ref-graf');
+  if(g){ const o = g.querySelector(':scope > .ref-mesref'); if(o) o.remove();
+    g.insertAdjacentHTML('afterbegin', '<div class="ref-mesref">' + tag + '</div>');
+    g.querySelectorAll('.graf-box h3').forEach(function(h){ if(h.textContent.indexOf(' — ') < 0) h.textContent += ' — ' + r; }); }
+  const sm = document.getElementById('ref-sem');
+  if(sm){ const o = sm.querySelector(':scope > .ref-mesref'); if(o) o.remove(); sm.insertAdjacentHTML('afterbegin', '<div class="ref-mesref">Meses comparados: <strong>' + per + '</strong></div>'); }
+  document.querySelectorAll('#panel-refeitorio [data-imp]').forEach(function(b){
+    const card = b.closest('.card'); if(!b.dataset.base) b.dataset.base = (b.dataset.titulo || ((card && card.querySelector('h2')) || {}).textContent || 'Refeitório').trim();
+    b.dataset.titulo = b.dataset.base + ' — ' + (b.closest('#card-ref-sem') ? 'meses comparados: ' + per : 'mês de referência: ' + r);
+  });
+}
 </script>
 </body>
 </html>
